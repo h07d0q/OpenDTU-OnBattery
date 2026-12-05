@@ -4,6 +4,7 @@
  */
 #include "MqttHandlePowerLimiterHass.h"
 #include "MqttHandleHass.h"
+#include <battery/Controller.h>
 #include "Configuration.h"
 #include "MqttSettings.h"
 #include "NetworkSettings.h"
@@ -65,6 +66,16 @@ void MqttHandlePowerLimiterHassClass::publishConfig()
     publishSelect("DPL Mode", "mdi:gauge", "config", "mode", "mode");
     publishNumber("Total Upper Power Limit", "mdi:speedometer", "config", "upper_power_limit", "upper_power_limit", "W", 0, 32767, 1);
     publishNumber("Target Power Consumption", "mdi:target", "config", "target_power_consumption", "target_power_consumption", "W", -32768, 32767, 1);
+    publishNumber("Target Power Consumption Hysteresis", "mdi:arrow-expand-horizontal", "config", "target_power_consumption_hysteresis", "target_power_consumption_hysteresis", "W", 0, 1000, 1);
+
+    if (Battery.supportsAcPowerControl() || config.PowerLimiter.AcBatteryEnabled) {
+        publishSwitch("AC Battery DPL Enabled", "mdi:battery-sync", "config", "ac_battery/enabled", "ac_battery/enabled");
+        publishSwitch("AC Battery Discharge Enabled", "mdi:battery-arrow-up", "config", "ac_battery/discharge_enabled", "ac_battery/discharge_enabled");
+        publishSwitch("AC Battery Throttle Solar At Full", "mdi:solar-power", "config", "ac_battery/throttle_solar_at_full", "ac_battery/throttle_solar_at_full");
+        publishNumber("AC Battery Settling Time", "mdi:timer-outline", "config", "ac_battery/settling_ms", "ac_battery/settling_ms", "ms", 1500, 30000, 100);
+        publishNumber("AC Battery Min Power", "mdi:lightning-bolt-outline", "config", "ac_battery/min_power", "ac_battery/min_power", "W", 0, 500, 5);
+        publishSensor("AC Battery Target Power", "mdi:battery-charging-outline", "ac_battery/target", "power", "measurement", "W");
+    }
 
     if (!PowerLimiter.usesBatteryPoweredInverter()) {
         return;
@@ -176,6 +187,89 @@ void MqttHandlePowerLimiterHassClass::publishNumber(
     root["max"] = max;
     root["step"] = step;
     root["mode"] = "box";
+
+    auto const& config = Configuration.get();
+    if (config.Mqtt.Hass.Expire) {
+        root["exp_aft"] = config.Mqtt.PublishInterval * 3;
+    }
+
+    createDeviceInfo(root);
+
+    if (!Utils::checkJsonAlloc(root, __FUNCTION__, __LINE__)) {
+        return;
+    }
+
+    String buffer;
+    serializeJson(root, buffer);
+    publish(configTopic, buffer);
+}
+
+void MqttHandlePowerLimiterHassClass::publishSwitch(
+    const char* caption, const char* icon, const char* category,
+    const char* commandTopic, const char* stateTopic)
+{
+    String switchId = caption;
+    switchId.replace(" ", "_");
+    switchId.toLowerCase();
+
+    const String configTopic = "switch/" + MqttHandleHass.getDtuUniqueId() + "/" + switchId + "/config";
+    const String cmdTopic = MqttSettings.getPrefix() + "powerlimiter/cmd/" + commandTopic;
+    const String statTopic = MqttSettings.getPrefix() + "powerlimiter/status/" + stateTopic;
+
+    JsonDocument root;
+
+    root["name"] = caption;
+    root["uniq_id"] = MqttHandleHass.getDtuUniqueId() + "_" + switchId;
+    if (strcmp(icon, "")) {
+        root["ic"] = icon;
+    }
+    root["ent_cat"] = category;
+    root["cmd_t"] = cmdTopic;
+    root["stat_t"] = statTopic;
+    root["pl_on"] = "1";
+    root["pl_off"] = "0";
+    root["stat_on"] = "1";
+    root["stat_off"] = "0";
+
+    createDeviceInfo(root);
+
+    if (!Utils::checkJsonAlloc(root, __FUNCTION__, __LINE__)) {
+        return;
+    }
+
+    String buffer;
+    serializeJson(root, buffer);
+    publish(configTopic, buffer);
+}
+
+void MqttHandlePowerLimiterHassClass::publishSensor(
+    const char* caption, const char* icon, const char* stateTopic,
+    const char* deviceClass, const char* stateClass, const char* unitOfMeasure)
+{
+    String sensorId = caption;
+    sensorId.replace(" ", "_");
+    sensorId.toLowerCase();
+
+    const String configTopic = "sensor/" + MqttHandleHass.getDtuUniqueId() + "/" + sensorId + "/config";
+    const String statTopic = MqttSettings.getPrefix() + "powerlimiter/status/" + stateTopic;
+
+    JsonDocument root;
+
+    root["name"] = caption;
+    root["uniq_id"] = MqttHandleHass.getDtuUniqueId() + "_" + sensorId;
+    if (strcmp(icon, "")) {
+        root["ic"] = icon;
+    }
+    root["stat_t"] = statTopic;
+    if (deviceClass != nullptr && strcmp(deviceClass, "")) {
+        root["dev_cla"] = deviceClass;
+    }
+    if (stateClass != nullptr && strcmp(stateClass, "")) {
+        root["stat_cla"] = stateClass;
+    }
+    if (unitOfMeasure != nullptr && strcmp(unitOfMeasure, "")) {
+        root["unit_of_meas"] = unitOfMeasure;
+    }
 
     auto const& config = Configuration.get();
     if (config.Mqtt.Hass.Expire) {

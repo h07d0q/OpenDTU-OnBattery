@@ -18,6 +18,7 @@ export interface PowerLimiterInverterInfo {
 export interface PowerLimiterMetaData {
     power_meter_enabled: boolean;
     battery_enabled: boolean;
+    ac_battery_supported: boolean;
     charge_controller_enabled: boolean;
     inverters: PowerLimiterInverterInfo[];
 }
@@ -55,5 +56,10 @@ export interface PowerLimiterConfig {
     inverter_channel_id_for_dc_voltage: number;
     restart_hour: number;
     total_upper_power_limit: number;
+    ac_battery_enabled: boolean;
+    ac_battery_discharge_enabled: boolean;
+    ac_battery_throttle_solar_at_full: boolean;
+    ac_battery_settling_ms: number;
+    ac_battery_min_power: number;
     inverters: PowerLimiterInverterConfig[];
 }

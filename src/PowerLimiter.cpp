@@ -1228,6 +1228,10 @@ void PowerLimiterClass::updateAcCoupledBattery()
         desired32 = 0;
     }
 
+    if (!config.PowerLimiter.AcBatteryDischargeEnabled && desired32 > 0) {
+        desired32 = 0;
+    }
+
     if (spStats->isSoCValid()) {
         float soc = spStats->getSoC();
         if (desired32 < 0 && soc >= static_cast<float>(config.Battery.Zendure.MaxSoC)) {

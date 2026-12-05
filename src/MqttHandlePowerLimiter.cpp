@@ -94,7 +94,18 @@ void MqttHandlePowerLimiterClass::loop()
 
     MqttSettings.publish("powerlimiter/status/target_power_consumption", String(config.PowerLimiter.TargetPowerConsumption));
 
+    MqttSettings.publish("powerlimiter/status/target_power_consumption_hysteresis", String(config.PowerLimiter.TargetPowerConsumptionHysteresis));
+
     MqttSettings.publish("powerlimiter/status/inverter_update_timeouts", String(PowerLimiter.getInverterUpdateTimeouts()));
+
+    if (PowerLimiter.isAcBatteryActive() || config.PowerLimiter.AcBatteryEnabled) {
+        MqttSettings.publish("powerlimiter/status/ac_battery/enabled", String(config.PowerLimiter.AcBatteryEnabled ? 1 : 0));
+        MqttSettings.publish("powerlimiter/status/ac_battery/discharge_enabled", String(config.PowerLimiter.AcBatteryDischargeEnabled ? 1 : 0));
+        MqttSettings.publish("powerlimiter/status/ac_battery/throttle_solar_at_full", String(config.PowerLimiter.AcBatteryThrottleSolarAtFull ? 1 : 0));
+        MqttSettings.publish("powerlimiter/status/ac_battery/settling_ms", String(config.PowerLimiter.AcBatterySettlingMs));
+        MqttSettings.publish("powerlimiter/status/ac_battery/min_power", String(config.PowerLimiter.AcBatteryMinPower));
+        MqttSettings.publish("powerlimiter/status/ac_battery/target", String(PowerLimiter.getAcBatteryTarget().value_or(0)));
+    }
 
     // no thresholds are relevant for setups without a battery
     if (!PowerLimiter.usesBatteryPoweredInverter()) { return; }
@@ -203,6 +214,46 @@ void MqttHandlePowerLimiterClass::onMqttCmd(MqttPowerLimiterCommand command, con
             DTU_LOGI("Setting target power consumption to: %d W", intValue);
             config.PowerLimiter.TargetPowerConsumption = intValue;
             break;
+        case MqttPowerLimiterCommand::TargetPowerConsumptionHysteresis:
+            if (config.PowerLimiter.TargetPowerConsumptionHysteresis == static_cast<uint16_t>(std::max(0, intValue))) { return; }
+            DTU_LOGI("Setting target power consumption hysteresis to: %d W", std::max(0, intValue));
+            config.PowerLimiter.TargetPowerConsumptionHysteresis = static_cast<uint16_t>(std::max(0, intValue));
+            break;
+        case MqttPowerLimiterCommand::AcBatteryEnabled: {
+            bool bVal = (intValue != 0);
+            if (config.PowerLimiter.AcBatteryEnabled == bVal) { return; }
+            DTU_LOGI("Setting AC battery DPL enabled to: %d", bVal ? 1 : 0);
+            config.PowerLimiter.AcBatteryEnabled = bVal;
+            break;
+        }
+        case MqttPowerLimiterCommand::AcBatteryDischargeEnabled: {
+            bool bVal = (intValue != 0);
+            if (config.PowerLimiter.AcBatteryDischargeEnabled == bVal) { return; }
+            DTU_LOGI("Setting AC battery discharge enabled to: %d", bVal ? 1 : 0);
+            config.PowerLimiter.AcBatteryDischargeEnabled = bVal;
+            break;
+        }
+        case MqttPowerLimiterCommand::AcBatteryThrottleSolarAtFull: {
+            bool bVal = (intValue != 0);
+            if (config.PowerLimiter.AcBatteryThrottleSolarAtFull == bVal) { return; }
+            DTU_LOGI("Setting AC battery throttle solar at full to: %d", bVal ? 1 : 0);
+            config.PowerLimiter.AcBatteryThrottleSolarAtFull = bVal;
+            break;
+        }
+        case MqttPowerLimiterCommand::AcBatterySettlingMs: {
+            uint16_t msVal = static_cast<uint16_t>(std::clamp(intValue, 1500, 30000));
+            if (config.PowerLimiter.AcBatterySettlingMs == msVal) { return; }
+            DTU_LOGI("Setting AC battery settling time to: %u ms", msVal);
+            config.PowerLimiter.AcBatterySettlingMs = msVal;
+            break;
+        }
+        case MqttPowerLimiterCommand::AcBatteryMinPower: {
+            uint16_t minVal = static_cast<uint16_t>(std::clamp(intValue, 0, 500));
+            if (config.PowerLimiter.AcBatteryMinPower == minVal) { return; }
+            DTU_LOGI("Setting AC battery min power to: %u W", minVal);
+            config.PowerLimiter.AcBatteryMinPower = minVal;
+            break;
+        }
     }
 
     // not reached if the value did not change

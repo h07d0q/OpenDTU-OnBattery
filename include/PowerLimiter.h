@@ -55,6 +55,8 @@ public:
     Mode getMode() const { return _mode; }
     bool usesBatteryPoweredInverter() const;
     bool usesSmartBufferPoweredInverter() const;
+    bool isAcBatteryActive() const;
+    std::optional<int16_t> getAcBatteryTarget() const { return _acLastTarget; }
 
     // used to interlock Huawei R48xx grid charger against battery-powered inverters
     bool isGovernedBatteryPoweredInverterProducing() const;
@@ -125,7 +127,6 @@ private:
     bool isSolarPassThroughEnabled() const;
     bool isConsumptionPowerChangeSufficient();
     bool areDevicesReadyAfterStartup();
-    bool isAcBatteryActive() const;
     void updateAcCoupledBattery();
 };
 

@@ -133,6 +133,8 @@ void Stats::mqttPublish() const
     publish("battery/solarPowerMppt2", _solar_power_2);
     publish("battery/outputPower", _output_power);
     publish("battery/inputPower", _input_power);
+    publish("battery/gridInputPower", _grid_input_power);
+    publish("battery/acMode", _ac_mode);
     publish("battery/bypass", boolToString(_bypass_state));
     publish("battery/lastFullCharge", _last_full_hours);
     publish("battery/lastEmpty", _last_empty_hours);
@@ -150,6 +152,8 @@ void Stats::mqttPublish() const
 
     publish("battery/settings/outputLimitPower", _output_limit);
     publish("battery/settings/inputLimitPower", _input_limit);
+    publish("battery/settings/maxInversePower", _inverse_max);
+    publish("battery/settings/chargeMaxLimit", _charge_max_limit);
     publish("battery/settings/stateOfChargeMin", _soc_min, 1);
     publish("battery/settings/stateOfChargeMax", _soc_max, 1);
     publish("battery/settings/bypassMode", String(bypassModeToString(_bypass_mode)));

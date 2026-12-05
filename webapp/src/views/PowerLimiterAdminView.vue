@@ -422,6 +422,63 @@
                         v-html="$t('powerlimiteradmin.BatterySocInfo')"
                     ></div>
                 </CardElement>
+
+                <CardElement
+                    :text="$t('powerlimiteradmin.AcBatterySettings')"
+                    textVariant="text-bg-primary"
+                    add-space
+                    v-if="hasAcBattery"
+                >
+                    <InputElement
+                        :label="$t('powerlimiteradmin.AcBatteryEnabled')"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryEnabledHint')"
+                        v-model="powerLimiterConfigList.ac_battery_enabled"
+                        type="checkbox"
+                        wide
+                    />
+
+                    <template v-if="powerLimiterConfigList.ac_battery_enabled">
+                        <InputElement
+                            :label="$t('powerlimiteradmin.AcBatteryDischargeEnabled')"
+                            :tooltip="$t('powerlimiteradmin.AcBatteryDischargeEnabledHint')"
+                            v-model="powerLimiterConfigList.ac_battery_discharge_enabled"
+                            type="checkbox"
+                            wide
+                        />
+
+                        <InputElement
+                            :label="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFull')"
+                            :tooltip="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFullHint')"
+                            v-model="powerLimiterConfigList.ac_battery_throttle_solar_at_full"
+                            type="checkbox"
+                            wide
+                        />
+
+                        <InputElement
+                            :label="$t('powerlimiteradmin.AcBatterySettlingMs')"
+                            :tooltip="$t('powerlimiteradmin.AcBatterySettlingMsHint')"
+                            v-model="powerLimiterConfigList.ac_battery_settling_ms"
+                            min="1500"
+                            max="30000"
+                            step="100"
+                            postfix="ms"
+                            type="number"
+                            wide
+                        />
+
+                        <InputElement
+                            :label="$t('powerlimiteradmin.AcBatteryMinPower')"
+                            :tooltip="$t('powerlimiteradmin.AcBatteryMinPowerHint')"
+                            v-model="powerLimiterConfigList.ac_battery_min_power"
+                            min="0"
+                            max="500"
+                            step="5"
+                            postfix="W"
+                            type="number"
+                            wide
+                        />
+                    </template>
+                </CardElement>
             </template>
 
             <FormFooter @reload="getMetaData" />
@@ -502,7 +559,10 @@ export default defineComponent({
         },
         isEnabled(): boolean {
             const cfg = this.powerLimiterConfigList;
-            return cfg.enabled && this.governedInverters.length > 0;
+            return cfg.enabled && (this.governedInverters.length > 0 || this.hasAcBattery);
+        },
+        hasAcBattery(): boolean {
+            return this.powerLimiterMetaData.ac_battery_supported === true;
         },
         isSolarPassthroughEnabled(): boolean {
             return (
@@ -545,10 +605,10 @@ export default defineComponent({
                 hints.push({ severity: 'optional', subject: 'PowerMeterDisabled' });
             }
 
-            if (typeof meta.inverters === 'undefined' || meta.inverters.length == 0) {
+            if ((typeof meta.inverters === 'undefined' || meta.inverters.length == 0) && !meta.ac_battery_supported) {
                 hints.push({ severity: 'requirement', subject: 'NoInverter' });
                 this.configAlert = true;
-            } else {
+            } else if (typeof meta.inverters !== 'undefined' && meta.inverters.length > 0) {
                 let showCommDayHint = false;
                 let showCommNightHint = false;
                 for (const inv of this.powerLimiterMetaData.inverters) {

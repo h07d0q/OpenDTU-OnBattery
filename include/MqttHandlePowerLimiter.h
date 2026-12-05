@@ -32,11 +32,17 @@ private:
         FullSolarPassThroughStartVoltage,
         FullSolarPassThroughStopVoltage,
         UpperPowerLimit,
-        TargetPowerConsumption
+        TargetPowerConsumption,
+        TargetPowerConsumptionHysteresis,
+        AcBatteryEnabled,
+        AcBatteryDischargeEnabled,
+        AcBatteryThrottleSolarAtFull,
+        AcBatterySettlingMs,
+        AcBatteryMinPower
     };
 
     static constexpr frozen::string _cmdtopic = "powerlimiter/cmd/";
-    static constexpr frozen::map<frozen::string, MqttPowerLimiterCommand, 10> _subscriptions = {
+    static constexpr frozen::map<frozen::string, MqttPowerLimiterCommand, 16> _subscriptions = {
         { "threshold/soc/start",                            MqttPowerLimiterCommand::BatterySoCStartThreshold },
         { "threshold/soc/stop",                             MqttPowerLimiterCommand::BatterySoCStopThreshold },
         { "threshold/soc/full_solar_passthrough",           MqttPowerLimiterCommand::FullSolarPassthroughSoC },
@@ -47,6 +53,12 @@ private:
         { "mode",                                           MqttPowerLimiterCommand::Mode },
         { "upper_power_limit",                              MqttPowerLimiterCommand::UpperPowerLimit },
         { "target_power_consumption",                       MqttPowerLimiterCommand::TargetPowerConsumption },
+        { "target_power_consumption_hysteresis",            MqttPowerLimiterCommand::TargetPowerConsumptionHysteresis },
+        { "ac_battery/enabled",                             MqttPowerLimiterCommand::AcBatteryEnabled },
+        { "ac_battery/discharge_enabled",                   MqttPowerLimiterCommand::AcBatteryDischargeEnabled },
+        { "ac_battery/throttle_solar_at_full",              MqttPowerLimiterCommand::AcBatteryThrottleSolarAtFull },
+        { "ac_battery/settling_ms",                         MqttPowerLimiterCommand::AcBatterySettlingMs },
+        { "ac_battery/min_power",                           MqttPowerLimiterCommand::AcBatteryMinPower },
     };
 
     void onMqttCmd(MqttPowerLimiterCommand command, const espMqttClientTypes::MessageProperties& properties, const char* topic, const uint8_t* payload, size_t len);

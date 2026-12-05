@@ -801,7 +801,18 @@
         "VoltageThresholds": "Battery Voltage Thresholds",
         "VoltageLoadCorrectionInfo": "<b>Hint:</b> When the battery is discharged, its voltage drops. The voltage drop scales with the discharge current. In order to not stop inverters too early (stop threshold), this load correction factor can be specified to calculate the battery voltage if it was idle. Corrected voltage = DC Voltage + (Current power * correction factor).",
         "InverterRestartHour": "Automatic Inverter Restart Time",
-        "InverterRestartHint": "The inverter(s) will be automatically restarted daily at the desired time. This is necessary because the inverter may behave unexpectedly if not restarted and powered continuously for days/weeks/months. A restart is also required to reset the daily yield."
+        "InverterRestartHint": "The inverter(s) will be automatically restarted daily at the desired time. This is necessary because the inverter may behave unexpectedly if not restarted and powered continuously for days/weeks/months. A restart is also required to reset the daily yield.",
+        "AcBatterySettings": "AC-Coupled Battery (zenSDK)",
+        "AcBatteryEnabled": "Enable AC Battery Control",
+        "AcBatteryEnabledHint": "Controls the AC-coupled Zendure battery directly using the power meter (charging on surplus, discharging on grid import).",
+        "AcBatteryDischargeEnabled": "Allow discharge when PV power is insufficient",
+        "AcBatteryDischargeEnabledHint": "Discharges the battery whenever PV production cannot cover house consumption (independent of start SoC, as long as SoC > Min SoC).",
+        "AcBatteryThrottleSolarAtFull": "Throttle solar inverters when battery is full",
+        "AcBatteryThrottleSolarAtFullHint": "Solar inverters run unthrottled while charging the battery. Enable to throttle solar inverters to zero-export once Max SoC is reached.",
+        "AcBatterySettlingMs": "Settling Time",
+        "AcBatterySettlingMsHint": "Wait time after sending a command to the AC battery before evaluating the next meter reading (default: 5500 ms).",
+        "AcBatteryMinPower": "Minimum Power (Standby Threshold)",
+        "AcBatteryMinPowerHint": "Below this power threshold, the battery switches to 0 W standby to avoid oscillation."
     },
     "batteryadmin": {
         "BatterySettings": "Battery Settings",
@@ -891,8 +902,14 @@
                 "Ace1500": "Ace 1500",
                 "Hyper2000": "Hyper 2000",
                 "Hyper2000A": "Hyper 2000 (older revisions)",
-                "Hyper2000B": "Hyper 2000 (newer revisions)"
+                "Hyper2000B": "Hyper 2000 (newer revisions)",
+                "SolarFlow4000MixAC": "SolarFlow 4000 Mix AC+"
             },
+            "zenSdkHost": "IP Address / Hostname",
+            "zenSdkSerial": "Device Serial Number (sn)",
+            "zenSdkSerialDescription": "Optional: Leave empty to auto-detect from /properties/report.",
+            "maxCharge": "Max. Charge Power (AC)",
+            "maxOutputWarning": "Warning: Only configure more than 800 W if your wiring and circuit breaker are rated for it!",
             "buzzerEnable": "Audible signals",
             "controlMode": "Access mode",
             "controlModes": {
@@ -908,7 +925,8 @@
             "connectionType": "Connection Type",
             "connectionTypes": {
                 "local": "Local MQTT Broker",
-                "cloud": "Zendure Developer API"
+                "cloud": "Zendure Developer API",
+                "zenSdk": "Zendure zenSDK (Local HTTP)"
             },
             "deviceId": "Device ID",
             "deviceIdDescription": "The Device ID has to be read manually using <a href=\"https://github.com/nograx/zendure-cloud-disconnector\" target=\"_blank\">Zendure Cloud Disconnector</a>, <a href=\"https://github.com/reinhard-brandstaedter/solarflow-bt-manager\" target=\"_blank\">Solarflow Bluetooth Manager</a> or by sniffing MQTT traffic.",

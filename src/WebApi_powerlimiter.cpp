@@ -5,6 +5,7 @@
 #include "WebApi_powerlimiter.h"
 #include "ArduinoJson.h"
 #include "AsyncJson.h"
+#include <battery/Controller.h>
 #include "Configuration.h"
 #include "MqttHandlePowerLimiterHass.h"
 #include "PowerLimiter.h"
@@ -49,6 +50,7 @@ void WebApiPowerLimiterClass::onMetaData(AsyncWebServerRequest* request)
 
     root["power_meter_enabled"] = config.PowerMeter.Enabled;
     root["battery_enabled"] = config.Battery.Enabled;
+    root["ac_battery_supported"] = Battery.supportsAcPowerControl();
     root["charge_controller_enabled"] = config.SolarCharger.Enabled;
 
     JsonArray inverters = root["inverters"].to<JsonArray>();

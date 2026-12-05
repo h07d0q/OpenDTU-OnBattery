@@ -425,8 +425,11 @@ private:
     std::optional<float> _soc_min = std::nullopt;
 
     std::optional<uint16_t> _inverse_max = std::nullopt;
+    std::optional<uint16_t> _charge_max_limit = std::nullopt;
     std::optional<uint16_t> _input_limit = std::nullopt;
     std::optional<uint16_t> _output_limit = std::nullopt;
+    std::optional<uint8_t> _ac_mode = std::nullopt;
+    std::optional<uint16_t> _grid_input_power = std::nullopt;
 
     std::optional<float> _efficiency = std::nullopt;
     std::optional<uint16_t> _capacity = std::nullopt;

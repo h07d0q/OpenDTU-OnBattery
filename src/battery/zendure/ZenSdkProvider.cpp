@@ -262,6 +262,16 @@ bool ZenSdkProvider::pollReport()
             _stats->setInputPower(totalIn);
         }
 
+        auto gridInVal = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_GRID_INPUT_POWER);
+        if (gridInVal.has_value()) {
+            _stats->_grid_input_power = *gridInVal;
+        }
+
+        auto acModeVal = Utils::getJsonElement<uint8_t>(*props, ZENDURE_REPORT_AC_MODE);
+        if (acModeVal.has_value()) {
+            _stats->_ac_mode = *acModeVal;
+        }
+
         auto acOut = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_AC_OUTPUT_POWER);
         if (acOut.has_value() && !_stats->_output_power.has_value()) {
             _stats->setOutputPower(*acOut);
@@ -270,6 +280,7 @@ bool ZenSdkProvider::pollReport()
         auto chargeMax = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_CHARGE_MAX_LIMIT);
         if (chargeMax.has_value()) {
             _reportedChargeMaxLimit = *chargeMax;
+            _stats->_charge_max_limit = *chargeMax;
         }
 
         auto numPacks = Utils::getJsonElement<uint8_t>(*props, ZENDURE_REPORT_PACK_NUM);

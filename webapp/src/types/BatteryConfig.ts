@@ -1,11 +1,13 @@
 export interface BatteryZendureConfig {
     device_type: number;
     device_id: string;
+    serial_number: string;
     polling_interval: number;
     soc_min: number;
     soc_max: number;
     bypass_mode: number;
     max_output: number;
+    max_charge: number;
     auto_shutdown: boolean;
     output_limit: number;
     output_control: number;

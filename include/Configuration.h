@@ -196,6 +196,7 @@ struct POWERLIMITER_CONFIG_T {
     uint8_t RestartHour;
     uint16_t TotalUpperPowerLimit;
     bool AcBatteryEnabled;
+    bool AcBatteryDischargeEnabled;
     bool AcBatteryThrottleSolarAtFull;
     uint16_t AcBatterySettlingMs;
     uint16_t AcBatteryMinPower;

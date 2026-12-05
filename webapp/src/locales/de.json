@@ -800,7 +800,18 @@
         "VoltageThresholds": "Batterie Spannungs-Schwellwerte ",
         "VoltageLoadCorrectionInfo": "<b>Hinweis:</b> Wenn Leistung von der Batterie abgegeben wird, bricht ihre Spannung etwas ein. Der Spannungseinbruch skaliert mit dem Entladestrom. Damit Wechselrichter nicht vorzeitig ausgeschaltet werden sobald der Stop-Schwellenwert unterschritten wurde, wird der hier angegebene Korrekturfaktor mit einberechnet, um die Spannung zu errechnen, die der Akku in Ruhe hätte. Korrigierte Spannung = DC Spannung + (Aktuelle Leistung (W) * Korrekturfaktor).",
         "InverterRestartHour": "Uhrzeit für automatischen Wechselrichterneustart",
-        "InverterRestartHint": "Der Wechselrichter wird täglich zur gewünschten Zeit automatisch neu gestartet. Dies ist notwendig, da sich die Wechselrichter möglicherweise unerwartet verhalten, wenn sie nicht neu gestartet oder längere Zeit (Tage/Wochen/Monate) am Stück in Betrieb sind, und um den täglichen Ertrag zurückzusetzen."
+        "InverterRestartHint": "Der Wechselrichter wird täglich zur gewünschten Zeit automatisch neu gestartet. Dies ist notwendig, da sich die Wechselrichter möglicherweise unerwartet verhalten, wenn sie nicht neu gestartet oder längere Zeit (Tage/Wochen/Monate) am Stück in Betrieb sind, und um den täglichen Ertrag zurückzusetzen.",
+        "AcBatterySettings": "AC-gekoppelter Speicher (zenSDK)",
+        "AcBatteryEnabled": "AC-Speicher-Steuerung aktivieren",
+        "AcBatteryEnabledHint": "Regelt den AC-gekoppelten Zendure-Speicher direkt anhand des Stromzählers (Laden bei Überschuss, Entladen bei Netzbezug).",
+        "AcBatteryDischargeEnabled": "Entladen bei zu geringer PV-Leistung erlauben",
+        "AcBatteryDischargeEnabledHint": "Speist aus dem Speicher ein, sobald die PV-Leistung den Hausverbrauch nicht deckt (unabhängig vom Start-SoC, solange SoC > Min-SoC).",
+        "AcBatteryThrottleSolarAtFull": "Solar-Wechselrichter bei vollem Akku drosseln",
+        "AcBatteryThrottleSolarAtFullHint": "Solange der Speicher lädt, laufen Solar-Wechselrichter ungedrosselt. Aktivieren, um bei Erreichen von Max-SoC auf Nulleinspeisung abzuregeln.",
+        "AcBatterySettlingMs": "Einschwingzeit (Settling-Time)",
+        "AcBatterySettlingMsHint": "Wartezeit nach einem Steuerbefehl an den AC-Speicher, bis der neue Zählerwert ausgewertet wird (Standard: 5500 ms).",
+        "AcBatteryMinPower": "Mindestleistung (Standby-Schwelle)",
+        "AcBatteryMinPowerHint": "Unterhalb dieser Leistung wird der Speicher in 0-W-Standby geschaltet, um unnötiges Pendeln zu vermeiden."
     },
     "batteryadmin": {
         "BatterySettings": "Batterie Einstellungen",
@@ -889,8 +900,14 @@
                 "Ace1500": "Ace 1500",
                 "Hyper2000": "Hyper 2000",
                 "Hyper2000A": "Hyper 2000 (ältere Ausführungen)",
-                "Hyper2000B": "Hyper 2000 (neuere Ausführungen)"
+                "Hyper2000B": "Hyper 2000 (neuere Ausführungen)",
+                "SolarFlow4000MixAC": "SolarFlow 4000 Mix AC+"
             },
+            "zenSdkHost": "IP-Adresse / Hostname",
+            "zenSdkSerial": "Geräte-Seriennummer (sn)",
+            "zenSdkSerialDescription": "Optional: Wird bei leerem Feld automatisch über /properties/report vom Speicher ermittelt.",
+            "maxCharge": "Max. Ladeleistung (AC)",
+            "maxOutputWarning": "Achtung: Über 800 W nur einstellen, wenn Steckdose, Zuleitung und Absicherung für diese Leistung ausgelegt sind!",
             "buzzerEnable": "Akustische Signale",
             "controlMode": "Zugriffsmodus",
             "controlModes": {
@@ -906,7 +923,8 @@
             "connectionType": "Verbindungstyp",
             "connectionTypes": {
                 "local": "Lokaler MQTT Broker",
-                "cloud": "Zendure Entwickler Schnittstelle"
+                "cloud": "Zendure Entwickler Schnittstelle",
+                "zenSdk": "Zendure zenSDK (Lokal HTTP)"
             },
             "deviceId": "Geräte Identifikation",
             "deviceIdDescription": "Die Geräte ID muss manuell mit <a href=\"https://github.com/nograx/zendure-cloud-disconnector\" target=\"_blank\">Zendure Cloud Disconnector</a>, <a href=\"https://github.com/reinhard-brandstaedter/solarflow-bt-manager\" target=\"_blank\">Solarflow Bluetooth Manager</a> oder durch aufzeichnen des MQTT Verkehrs ermittelt werden.",

@@ -239,6 +239,7 @@ void ConfigurationClass::serializePowerLimiterConfig(PowerLimiterConfig const& s
     target["inverter_restart_hour"] = source.RestartHour;
     target["total_upper_power_limit"] = source.TotalUpperPowerLimit;
     target["ac_battery_enabled"] = source.AcBatteryEnabled;
+    target["ac_battery_discharge_enabled"] = source.AcBatteryDischargeEnabled;
     target["ac_battery_throttle_solar_at_full"] = source.AcBatteryThrottleSolarAtFull;
     target["ac_battery_settling_ms"] = source.AcBatterySettlingMs;
     target["ac_battery_min_power"] = source.AcBatteryMinPower;
@@ -715,6 +716,7 @@ void ConfigurationClass::deserializePowerLimiterConfig(JsonObject const& source,
     target.RestartHour = source["inverter_restart_hour"] | POWERLIMITER_RESTART_HOUR;
     target.TotalUpperPowerLimit = source["total_upper_power_limit"] | POWERLIMITER_UPPER_POWER_LIMIT;
     target.AcBatteryEnabled = source["ac_battery_enabled"] | POWERLIMITER_AC_BATTERY_ENABLED;
+    target.AcBatteryDischargeEnabled = source["ac_battery_discharge_enabled"] | POWERLIMITER_AC_BATTERY_DISCHARGE_ENABLED;
     target.AcBatteryThrottleSolarAtFull = source["ac_battery_throttle_solar_at_full"] | POWERLIMITER_AC_BATTERY_THROTTLE_SOLAR_AT_FULL;
     target.AcBatterySettlingMs = source["ac_battery_settling_ms"] | POWERLIMITER_AC_BATTERY_SETTLING_MS;
     target.AcBatteryMinPower = source["ac_battery_min_power"] | POWERLIMITER_AC_BATTERY_MIN_POWER;

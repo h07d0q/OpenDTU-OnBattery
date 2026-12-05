@@ -411,6 +411,7 @@
                                 id="zendure_connection_type"
                                 class="form-select"
                                 v-model="batteryConfigList.zendure.connection_type"
+                                @change="onZendureConnectionTypeChange"
                             >
                                 <option v-for="u in zendureConnectionTypeList" :key="u.key" :value="u.key">
                                     {{ $t('batteryadmin.zendure.connectionTypes.' + u.value) }}
@@ -561,6 +562,31 @@
                         </div>
                     </template>
 
+                    <template v-if="batteryConfigList.zendure.connection_type == 2">
+                        <InputElement
+                            :label="$t('batteryadmin.zendure.zenSdkHost')"
+                            v-model="batteryConfigList.zendure.server"
+                            type="text"
+                            maxlength="256"
+                            placeholder="192.168.1.99"
+                        />
+                        <InputElement
+                            :label="$t('batteryadmin.zendure.port')"
+                            v-model="batteryConfigList.zendure.port"
+                            type="number"
+                            min="1"
+                            max="65535"
+                            step="1"
+                        />
+                        <InputElement
+                            :label="$t('batteryadmin.zendure.zenSdkSerial')"
+                            v-model="batteryConfigList.zendure.serial_number"
+                            type="text"
+                            maxlength="32"
+                            :tooltip="$t('batteryadmin.zendure.zenSdkSerialDescription')"
+                        />
+                    </template>
+
                     <template
                         v-if="
                             batteryConfigList.zendure.connection_type == 0 ||
@@ -571,7 +597,7 @@
                             :label="$t('batteryadmin.PollingInterval')"
                             v-model="batteryConfigList.zendure.polling_interval"
                             type="number"
-                            min="10"
+                            :min="batteryConfigList.zendure.connection_type == 2 ? '1' : '10'"
                             max="120"
                             step="1"
                             :tooltip="$t('batteryadmin.zendure.pollingIntervalDescription')"
@@ -609,9 +635,28 @@
                                 :label="$t('batteryadmin.ZendureMaxOutput')"
                                 v-model="batteryConfigList.zendure.max_output"
                                 type="number"
-                                min="100"
-                                max="1200"
-                                step="100"
+                                :min="batteryConfigList.zendure.connection_type == 2 ? '0' : '100'"
+                                :max="batteryConfigList.zendure.connection_type == 2 ? '4000' : '1200'"
+                                :step="batteryConfigList.zendure.connection_type == 2 ? '10' : '100'"
+                                :postfix="$t('batteryadmin.Watt')"
+                            />
+                            <div class="row" v-if="batteryConfigList.zendure.connection_type == 2 && batteryConfigList.zendure.max_output > 800">
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10">
+                                    <div class="alert alert-warning" role="alert">
+                                        {{ $t('batteryadmin.zendure.maxOutputWarning') }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <InputElement
+                                v-if="batteryConfigList.zendure.connection_type == 2"
+                                :label="$t('batteryadmin.zendure.maxCharge')"
+                                v-model="batteryConfigList.zendure.max_charge"
+                                type="number"
+                                min="0"
+                                max="4000"
+                                step="10"
                                 :postfix="$t('batteryadmin.Watt')"
                             />
 
@@ -653,44 +698,42 @@
                                 :postfix="$t('batteryadmin.Percent')"
                             />
 
-                            <div class="row mb-3">
-                                <label for="zendure_bypass_mode" class="col-sm-2 col-form-label">
-                                    {{ $t('batteryadmin.ZendureBypassMode') }}
-                                </label>
-                                <div class="col-sm-10">
-                                    <select
-                                        id="zendure_bypass_mode"
-                                        class="form-select"
-                                        v-model="batteryConfigList.zendure.bypass_mode"
-                                    >
-                                        <option v-for="u in zendureBypassModeList" :key="u.key" :value="u.key">
-                                            {{ $t(`batteryadmin.ZendureBypassMode` + u.value) }}
-                                        </option>
-                                    </select>
+                            <template v-if="batteryConfigList.zendure.connection_type != 2">
+                                <div class="row mb-3">
+                                    <label for="zendure_bypass_mode" class="col-sm-2 col-form-label">
+                                        {{ $t('batteryadmin.ZendureBypassMode') }}
+                                    </label>
+                                    <div class="col-sm-10">
+                                        <select
+                                            id="zendure_bypass_mode"
+                                            class="form-select"
+                                            v-model="batteryConfigList.zendure.bypass_mode"
+                                        >
+                                            <option v-for="u in zendureBypassModeList" :key="u.key" :value="u.key">
+                                                {{ $t(`batteryadmin.ZendureBypassMode` + u.value) }}
+                                            </option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <InputElement
-                                :label="$t('batteryadmin.ZendureAutoShutdown')"
-                                v-model="batteryConfigList.zendure.auto_shutdown"
-                                type="checkbox"
-                                :tooltip="$t('batteryadmin.ZendureAutoShutdownDescription')"
-                            />
+                                <InputElement
+                                    :label="$t('batteryadmin.ZendureAutoShutdown')"
+                                    v-model="batteryConfigList.zendure.auto_shutdown"
+                                    type="checkbox"
+                                    :tooltip="$t('batteryadmin.ZendureAutoShutdownDescription')"
+                                />
 
-                            <InputElement
-                                :label="$t('batteryadmin.zendure.buzzerEnable')"
-                                v-model="batteryConfigList.zendure.buzzer_enable"
-                                type="checkbox"
-                            />
+                                <InputElement
+                                    :label="$t('batteryadmin.zendure.buzzerEnable')"
+                                    v-model="batteryConfigList.zendure.buzzer_enable"
+                                    type="checkbox"
+                                />
+                            </template>
                         </template>
                     </template>
                 </CardElement>
 
-                <template
-                    v-if="
-                        batteryConfigList.zendure.connection_type == 0 || batteryConfigList.zendure.connection_type == 2
-                    "
-                >
+                <template v-if="batteryConfigList.zendure.connection_type == 0">
                     <template
                         v-if="
                             batteryConfigList.zendure.control_mode == 0 && batteryConfigList.zendure.output_control != 0
@@ -899,11 +942,12 @@ export default defineComponent({
             zendureDeviceTypeList: [
                 { key: 0, filter: 0x3, value: 'Hub1200' },
                 { key: 1, filter: 0x3, value: 'Hub2000' },
-                { key: 2, filter: 0x3, value: 'AIO2400' },
-                { key: 3, filter: 0x3, value: 'Ace1500' },
+                { key: 2, filter: 0x7, value: 'AIO2400' },
+                { key: 3, filter: 0x7, value: 'Ace1500' },
                 { key: 4, filter: 0x1, value: 'Hyper2000A' },
                 { key: 5, filter: 0x1, value: 'Hyper2000B' },
-                { key: 6, filter: 0x2, value: 'Hyper2000' },
+                { key: 6, filter: 0x6, value: 'Hyper2000' },
+                { key: 7, filter: 0x4, value: 'SolarFlow4000MixAC' },
             ],
             zendureBypassModeList: [
                 { key: 0, value: 'Automatic' },
@@ -923,6 +967,7 @@ export default defineComponent({
             zendureConnectionTypeList: [
                 { key: 0, value: 'local' },
                 { key: 1, value: 'cloud' },
+                { key: 2, value: 'zenSdk' },
             ],
             zendureServerList: [
                 { key: 0, region: 'eu', value: 'mqtt-eu.zen-iot.com' },
@@ -934,6 +979,26 @@ export default defineComponent({
         this.getBatteryConfig();
     },
     methods: {
+        onZendureConnectionTypeChange() {
+            const z = this.batteryConfigList.zendure;
+            if (z.connection_type == 2) {
+                if (z.port == 1883 || !z.port) {
+                    z.port = 80;
+                }
+                if (z.server === 'mqtt-eu.zen-iot.com' || z.server === 'mqtt.zen-iot.com') {
+                    z.server = '';
+                }
+                const validDevice = this.zendureDeviceTypeList.some(
+                    (d) => d.key === z.device_type && (d.filter & (1 << z.connection_type)) !== 0
+                );
+                if (!validDevice) {
+                    z.device_type = 7;
+                }
+                if (z.polling_interval > 5) {
+                    z.polling_interval = 2;
+                }
+            }
+        },
         calcZendurePassword(id: string) {
             return md5.hash(id).toUpperCase().substring(8, 24);
         },

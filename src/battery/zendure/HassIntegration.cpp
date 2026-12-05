@@ -41,6 +41,10 @@ void HassIntegration::publishSensors() const
     publishSensor("Control Mode", NULL, "controlMode");
     publishSensor("Output Power Limit", NULL, "settings/outputLimitPower", "power", NULL, "W");
     publishSensor("Input Power Limit", NULL, "settings/inputLimitPower", "power", NULL, "W");
+    publishSensor("Max Discharge Power", NULL, "settings/maxInversePower", "power", NULL, "W");
+    publishSensor("Max Charge Power", NULL, "settings/chargeMaxLimit", "power", NULL, "W");
+    publishSensor("AC Mode", NULL, "acMode");
+    publishSensor("AC Grid Input Power", "mdi:transmission-tower-export", "gridInputPower", "power", "measurement", "W");
     publishSensor("Minimum State of Charge", NULL, "settings/stateOfChargeMin", NULL, NULL, "%");
     publishSensor("Maximum State of Charge", NULL, "settings/stateOfChargeMax", NULL, NULL, "%");
     publishSensor("Bypass Mode", NULL, "settings/bypassMode");
