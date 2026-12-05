@@ -425,7 +425,7 @@ void Provider::processProperties(std::optional<JsonObjectConst>& props, const ui
         _stats->setSocMin(*soc_min / 10);
     }
 
-    if (isProductType(BatteryZendureConfig::DeviceType_t::HYPER2000)) {
+    if (isProductType(BatteryZendureConfig::DeviceType_t::HYPER2000) || isProductType(BatteryZendureConfig::DeviceType_t::SOLARFLOW4000_MIX_AC)) {
         auto input_limit = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_INPUT_LIMIT);
         if (input_limit.has_value()) {
             _stats->_input_limit = *input_limit;

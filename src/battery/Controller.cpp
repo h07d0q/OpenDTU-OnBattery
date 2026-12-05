@@ -9,6 +9,7 @@
 #include <battery/victronsmartshunt/Provider.h>
 #include <battery/zendure/LocalMqttProvider.h>
 #include <battery/zendure/ZendureMqttProvider.h>
+#include <battery/zendure/ZenSdkProvider.h>
 #include <Configuration.h>
 #include <LogHelper.h>
 
@@ -83,6 +84,9 @@ void Controller::updateSettings()
                     break;
                 case BatteryZendureConfig::ConnectionType_t::ZendureMqtt:
                     _upProvider = std::make_unique<Zendure::ZendureMqttProvider>();
+                    break;
+                case BatteryZendureConfig::ConnectionType_t::ZenSdk:
+                    _upProvider = std::make_unique<Zendure::ZenSdkProvider>();
                     break;
                 default:
                     DTU_LOGE("Unknown Zendure connection type: %d", config.Battery.Zendure.ConnectionType);
@@ -224,5 +228,29 @@ float Controller::getChargeCurrentLimit() const
 
     auto maxChargeLimit = std::min(getConfiguredMaxLimit(), getBatteryLimit());
     return std::max(maxChargeLimit, getConfiguredMinLimit());
+}
+
+bool Controller::supportsAcPowerControl() const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _upProvider ? _upProvider->supportsAcPowerControl() : false;
+}
+
+bool Controller::setAcPowerTarget(int16_t watts)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _upProvider ? _upProvider->setAcPowerTarget(watts) : false;
+}
+
+int16_t Controller::getAcPowerActual() const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _upProvider ? _upProvider->getAcPowerActual() : 0;
+}
+
+uint32_t Controller::getLastWriteMs() const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _upProvider ? _upProvider->getLastWriteMs() : 0;
 }
 } // namespace Batteries

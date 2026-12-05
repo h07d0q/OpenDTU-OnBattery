@@ -14,9 +14,9 @@ namespace Batteries::Zendure {
 class Provider : public ::Batteries::Provider {
 public:
     Provider();
-    bool init();
-    void deinit();
-    void loop() final;
+    virtual bool init() override;
+    virtual void deinit() override;
+    virtual void loop() override;
     std::shared_ptr<::Batteries::Stats> getStats() const final { return _stats; }
     std::shared_ptr<::Batteries::HassIntegration> getHassIntegration() final { return _hassIntegration; }
 

@@ -156,6 +156,7 @@ void ConfigurationClass::serializeBatteryZendureConfig(BatteryZendureConfig cons
     target["soc_max"] = source.MaxSoC;
     target["bypass_mode"] = source.BypassMode;
     target["max_output"] = source.MaxOutput;
+    target["max_charge"] = source.MaxCharge;
     target["auto_shutdown"] = source.AutoShutdown;
     target["output_limit"] = source.OutputLimit;
     target["output_control"] = source.OutputControl;
@@ -178,6 +179,7 @@ void ConfigurationClass::serializeBatteryZendureConfig(BatteryZendureConfig cons
     if (!includeCredentials) { return; }
 
     target["device_id"] = source.DeviceId;
+    target["serial_number"] = source.SerialNumber;
     target["app_key"] = source.AppKey;
     target["secret"] = source.Secret;
 }
@@ -629,11 +631,13 @@ void ConfigurationClass::deserializeBatteryZendureConfig(JsonObject const& sourc
 {
     target.DeviceType = source["device_type"] | BatteryZendureConfig::DeviceType_t::HUB1200;
     strlcpy(target.DeviceId, source["device_id"] | "", sizeof(target.DeviceId));
+    strlcpy(target.SerialNumber, source["serial_number"] | "", sizeof(target.SerialNumber));
     target.PollingInterval = source["polling_interval"] | BATTERY_ZENDURE_POLLING_INTERVAL;
     target.MinSoC = source["soc_min"] | BATTERY_ZENDURE_MIN_SOC;
     target.MaxSoC = source["soc_max"] | BATTERY_ZENDURE_MAX_SOC;
     target.BypassMode = source["bypass_mode"] | BatteryZendureConfig::BypassMode_t::Automatic;
     target.MaxOutput = source["max_output"] | BATTERY_ZENDURE_MAX_OUTPUT;
+    target.MaxCharge = source["max_charge"] | BATTERY_ZENDURE_MAX_CHARGE;
     target.AutoShutdown = source["auto_shutdown"] | BATTERY_ZENDURE_AUTO_SHUTDOWN;
     target.OutputLimit = source["output_limit"] | BATTERY_ZENDURE_OUTPUT_LIMIT;
     target.OutputControl = source["output_control"] | BatteryZendureConfig::OutputControl_t::ControlFixed;

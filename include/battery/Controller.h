@@ -19,6 +19,11 @@ public:
 
     std::shared_ptr<Stats const> getStats() const;
 
+    bool supportsAcPowerControl() const;
+    bool setAcPowerTarget(int16_t watts);
+    int16_t getAcPowerActual() const;
+    uint32_t getLastWriteMs() const;
+
 private:
     void loop();
 

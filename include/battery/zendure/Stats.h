@@ -61,6 +61,7 @@ class Stats : public ::Batteries::Stats {
     friend class Provider;
     friend class LocalMqttProvider;
     friend class ZendureMqttProvider;
+    friend class ZenSdkProvider;
 
     static String parseVersion(uint32_t version)
     {
@@ -480,6 +481,7 @@ class PackStats {
     friend class Provider;
     friend class LocalMqttProvider;
     friend class ZendureMqttProvider;
+    friend class ZenSdkProvider;
 
     public:
         PackStats() {}
@@ -511,6 +513,8 @@ class PackStats {
                 if (serial.startsWith("ABB3")) {
                     return std::make_shared<PackStats>(PackStats(serial, "AIO2400", 2400));
                 }
+            }
+            if (!serial.isEmpty()) {
                 return std::make_shared<PackStats>(PackStats(serial));
             }
             return nullptr;

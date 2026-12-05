@@ -10,14 +10,23 @@ namespace Batteries::Zendure {
 #define ZENDURE_HUB2000     "A8yh63"
 #define ZENDURE_AIO2400     "yWF7hV"
 #define ZENDURE_ACE1500     "8bM93H"
-#define ZENDURE_HYPER2000_A "ja72U0ha"
-#define ZENDURE_HYPER2000_B "gDa3tb"
+#define ZENDURE_HYPER2000_A       "ja72U0ha"
+#define ZENDURE_HYPER2000_B       "gDa3tb"
+#define ZENDURE_SOLARFLOW4000_MIX_AC "solarflow4000mixac+"
 
-#define ZENDURE_HUB1200_NAME   "SolarFlow HUB 1200"
-#define ZENDURE_HUB2000_NAME   "SolarFlow HUB 2000"
-#define ZENDURE_AIO2400_NAME   "AIO 2400"
-#define ZENDURE_ACE1500_NAME   "SolarFlow Ace 1500"
-#define ZENDURE_HYPER2000_NAME "SolarFlow Hyper 2000"
+#define ZENDURE_HUB1200_NAME              "SolarFlow HUB 1200"
+#define ZENDURE_HUB2000_NAME              "SolarFlow HUB 2000"
+#define ZENDURE_AIO2400_NAME              "AIO 2400"
+#define ZENDURE_ACE1500_NAME              "SolarFlow Ace 1500"
+#define ZENDURE_HYPER2000_NAME            "SolarFlow Hyper 2000"
+#define ZENDURE_SOLARFLOW4000_MIX_AC_NAME "SolarFlow 4000 Mix AC+"
+
+#define ZENDURE_ZENSDK_REPORT_PATH        "/properties/report"
+#define ZENDURE_ZENSDK_WRITE_PATH         "/properties/write"
+#define ZENDURE_ZENSDK_HTTP_TIMEOUT_MS    1500U
+#define ZENDURE_ZENSDK_AC_MODE_STANDBY    0U
+#define ZENDURE_ZENSDK_AC_MODE_CHARGE     1U
+#define ZENDURE_ZENSDK_AC_MODE_DISCHARGE  2U
 
 #define ZENDURE_MAX_PACKS                           4U
 #define ZENDURE_REMAINING_TIME_OVERFLOW             59940U

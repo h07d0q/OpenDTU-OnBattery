@@ -16,6 +16,11 @@ public:
     virtual void loop() = 0;
     virtual std::shared_ptr<Stats> getStats() const = 0;
     virtual std::shared_ptr<HassIntegration> getHassIntegration() = 0;
+
+    virtual bool supportsAcPowerControl() const { return false; }
+    virtual bool setAcPowerTarget(int16_t /*watts*/) { return false; }
+    virtual int16_t getAcPowerActual() const { return 0; }
+    virtual uint32_t getLastWriteMs() const { return 0; }
 };
 
 } // namespace Batteries

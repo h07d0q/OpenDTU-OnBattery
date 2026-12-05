@@ -52,6 +52,7 @@
 #define POWERMETER_HTTP_JSON_MAX_VALUES 3
 
 #define ZENDURE_MAX_SERIAL_STRLEN   8
+#define ZENDURE_MAX_ZENSDK_SN_STRLEN 32
 #define ZENDURE_MAX_SERVER_STRLEN   256
 #define ZENDURE_MAX_CLIENTID_STRLEN 23
 #define ZENDURE_MAX_SECRET_STRLEN   32
@@ -199,15 +200,17 @@ struct POWERLIMITER_CONFIG_T {
 using PowerLimiterConfig = struct POWERLIMITER_CONFIG_T;
 
 struct BATTERY_ZENDURE_CONFIG_T {
-    enum DeviceType_t : uint8_t { HUB1200 = 0, HUB2000 = 1, AIO2400 = 2, ACE1500 = 3, HYPER2000_A = 4, HYPER2000_B = 5, HYPER2000 = 6 };
+    enum DeviceType_t : uint8_t { HUB1200 = 0, HUB2000 = 1, AIO2400 = 2, ACE1500 = 3, HYPER2000_A = 4, HYPER2000_B = 5, HYPER2000 = 6, SOLARFLOW4000_MIX_AC = 7 };
     DeviceType_t DeviceType;
     char DeviceId[ZENDURE_MAX_SERIAL_STRLEN + 1];
+    char SerialNumber[ZENDURE_MAX_ZENSDK_SN_STRLEN + 1];
     uint8_t PollingInterval;
     uint8_t MinSoC;
     uint8_t MaxSoC;
     enum BypassMode_t : uint8_t { Automatic = 0, AlwaysOff = 1, AlwaysOn = 2 };
     BypassMode_t BypassMode;
     uint16_t MaxOutput;
+    uint16_t MaxCharge;
     bool AutoShutdown;
     uint16_t OutputLimit;
     enum OutputControl_t : uint8_t { ControlNone = 0, ControlFixed = 1, ControlSchedule = 2 };
@@ -222,7 +225,7 @@ struct BATTERY_ZENDURE_CONFIG_T {
     enum ControlMode : uint8_t { ControlModeFull = 0, ControlModeOnce = 1, ControlModeReadOnly = 2 };
     ControlMode ControlMode;
     uint16_t ChargeThroughKeepMinutes;
-    enum ConnectionType_t { LocalMqtt = 0, ZendureMqtt = 1 };
+    enum ConnectionType_t { LocalMqtt = 0, ZendureMqtt = 1, ZenSdk = 2 };
     ConnectionType_t ConnectionType;
     char Server[ZENDURE_MAX_SERVER_STRLEN + 1];
     uint16_t Port;
