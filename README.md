@@ -1,3 +1,19 @@
+# ⚡ OpenDTU-OnBattery – Zendure SolarFlow 4000 Mix AC+ (`zenSDK`) Edition
+
+> **Hinweis:** Dieses Repository bzw. dieser Branch (`feature/zendure-zensdk`) ist **ausschließlich für diese Zendure-Lösung** (inkl. 3-Phasen-HMT-6T, direktem 3-Phasen-SML-Zähler und Home-Assistant-Autodiscovery) gedacht.
+
+### Wie die Lösung funktioniert (kurz & knapp)
+
+* **Alles auf einem ESP32 – ohne zusätzliche Hardware & ohne Cloud:**
+  OpenDTU-OnBattery liest den Hausstromzähler (SML) direkt aus und steuert den **Zendure SolarFlow 4000 Mix AC+** lokal über die integrierte **`zenSDK`-HTTP-API** (`GET /properties/report` & `POST /properties/write`) – ohne Zendure-Cloud, ohne Zendure-HEMS, ohne 3CT-S-Zusatzzähler und ohne separaten Home-Assistant-Server zur Regelung.
+* **AC-gekoppelter Dynamic Power Limiter (DPL):**
+  * **PV-Überschuss (Netzeinspeisung):** Der Speicher lädt dynamisch über `acMode = 1` (`inputLimit`). Die Hoymiles-Solar-Wechselrichter (z. B. HMT-2250-6T) laufen dabei ungedrosselt (bei `Max-SoC` optional abregelbar).
+  * **PV reicht nicht aus / Nachts (`0 W` PV):** Der Speicher gleicht den Netzbezug dynamisch über `acMode = 2` (`outputLimit`) bis `Min-SoC` aus (per Option im DPL abschaltbar).
+  * **Standby & Flash-Schonung:** Bei `0 W` Leistungsbedarf geht der Speicher per `acMode = 2, outputLimit = 0` in echten 0-W-Standby; alle Steuerbefehle nutzen `smartMode = 1` (RAM statt Flash) sowie eine angepasste Settling-Time (~5,5 s) passend zur Zähler- und Wechselrichter-Latenz.
+* **Home Assistant Autodiscovery:** Alle Daten und Steuerparameter von Speicher, Stromzähler, Wechselrichter und AC-DPL werden per MQTT-Autodiscovery an Home Assistant übergeben.
+
+---
+
 [![OpenDTU-OnBattery Build](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/build.yml/badge.svg)](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/build.yml)
 [![cpplint](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/cpplint.yml/badge.svg)](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/cpplint.yml)
 [![Yarn Linting](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/yarnlint.yml/badge.svg)](https://github.com/hoylabs/OpenDTU-OnBattery/actions/workflows/yarnlint.yml)
