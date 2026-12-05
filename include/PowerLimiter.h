@@ -96,6 +96,10 @@ private:
     uint32_t _lastPowerMeterUpdate = 0; // timestamp of last power meter update
     uint16_t _lastConsumptionPower = 0; // last calculated consumption power
 
+    uint32_t _acLastCmdMs = 0;
+    uint32_t _acEffectiveSettlingMs = 5500;
+    std::optional<int16_t> _acLastTarget = std::nullopt;
+
     frozen::string const& getStatusText(Status status) const;
     void announceStatus(Status status);
     void reloadConfig();
@@ -121,6 +125,8 @@ private:
     bool isSolarPassThroughEnabled() const;
     bool isConsumptionPowerChangeSufficient();
     bool areDevicesReadyAfterStartup();
+    bool isAcBatteryActive() const;
+    void updateAcCoupledBattery();
 };
 
 extern PowerLimiterClass PowerLimiter;

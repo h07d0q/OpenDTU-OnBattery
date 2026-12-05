@@ -409,7 +409,8 @@ void ZenSdkProvider::applyPendingControl()
         propsDoc[ZENDURE_REPORT_OUTPUT_LIMIT] = static_cast<uint16_t>(target);
         propsDoc[ZENDURE_REPORT_INPUT_LIMIT] = 0U;
     } else {
-        propsDoc[ZENDURE_REPORT_AC_MODE] = ZENDURE_ZENSDK_AC_MODE_STANDBY;
+        // acMode=2 with outputLimit=0 puts SolarFlow 4000 Mix AC+ into 0W standby (acMode=0 falls back to 200W)
+        propsDoc[ZENDURE_REPORT_AC_MODE] = ZENDURE_ZENSDK_AC_MODE_DISCHARGE;
         propsDoc[ZENDURE_REPORT_INPUT_LIMIT] = 0U;
         propsDoc[ZENDURE_REPORT_OUTPUT_LIMIT] = 0U;
     }

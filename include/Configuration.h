@@ -195,6 +195,10 @@ struct POWERLIMITER_CONFIG_T {
     uint8_t InverterChannelIdForDcVoltage;
     uint8_t RestartHour;
     uint16_t TotalUpperPowerLimit;
+    bool AcBatteryEnabled;
+    bool AcBatteryThrottleSolarAtFull;
+    uint16_t AcBatterySettlingMs;
+    uint16_t AcBatteryMinPower;
     PowerLimiterInverterConfig Inverters[INV_MAX_COUNT];
 };
 using PowerLimiterConfig = struct POWERLIMITER_CONFIG_T;

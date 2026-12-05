@@ -184,8 +184,29 @@ void PowerLimiterClass::loop()
         return announceStatus(Status::DisabledByMqtt);
     }
 
-    if (_inverters.empty()) {
+    if (_inverters.empty() && !isAcBatteryActive()) {
         return announceStatus(Status::InverterInvalid);
+    }
+
+    if (isAcBatteryActive()) {
+        updateAcCoupledBattery();
+
+        auto const spStats = Battery.getStats();
+        bool batteryFull = spStats->isSoCValid() && (spStats->getSoC() >= static_cast<float>(config.Battery.Zendure.MaxSoC));
+        if (!config.PowerLimiter.AcBatteryThrottleSolarAtFull || !batteryFull) {
+            for (auto const& upInv : _inverters) {
+                if (!upInv->isEligible()) { continue; }
+                if (!upInv->isBatteryPowered()) { upInv->setMaxOutput(); }
+            }
+            updateInverters();
+            _lastCalculation = millis();
+            return announceStatus(Status::Stable);
+        }
+
+        if (_inverters.empty()) {
+            _lastCalculation = millis();
+            return announceStatus(Status::Stable);
+        }
     }
 
     uint32_t latestInverterStats = 0;
@@ -563,6 +584,17 @@ uint8_t PowerLimiterClass::getInverterUpdateTimeouts() const
 
 uint8_t PowerLimiterClass::getPowerLimiterState() const
 {
+    if (isAcBatteryActive() && Battery.getStats()->getAgeSeconds() <= 30) {
+        int16_t acPower = Battery.getAcPowerActual();
+        if (acPower < 0) {
+            return PL_UI_STATE_CHARGING;
+        }
+        if (acPower > 0) {
+            return PL_UI_STATE_USE_SOLAR_AND_BATTERY;
+        }
+        return PL_UI_STATE_USE_SOLAR_ONLY;
+    }
+
     bool reachable = false;
     bool producing = false;
     for (auto const& upInv : _inverters) {
@@ -1133,4 +1165,98 @@ void PowerLimiterClass::deserializeRT(JsonObject obj)
     _oneStopPerNightDone = oneStopPerNightDone;
     DTU_LOGI("battery state restored (from start: %d, one stop per night done: %d)",
             _fromStart, _oneStopPerNightDone);
+}
+
+bool PowerLimiterClass::isAcBatteryActive() const
+{
+    auto const& config = Configuration.get();
+    return config.PowerLimiter.AcBatteryEnabled
+        && config.Battery.Enabled
+        && Battery.supportsAcPowerControl();
+}
+
+void PowerLimiterClass::updateAcCoupledBattery()
+{
+    auto const& config = Configuration.get();
+    auto const spStats = Battery.getStats();
+    uint32_t now = millis();
+
+    if (!PowerMeter.isDataValid()) {
+        if (_acLastTarget.value_or(0) != 0) {
+            if (Battery.setAcPowerTarget(0)) {
+                _acLastCmdMs = now;
+                _acLastTarget = 0;
+                _acEffectiveSettlingMs = std::clamp<uint32_t>(config.PowerLimiter.AcBatterySettlingMs, 1500U, 30000U);
+                DTU_LOGW("AC-DPL: PowerMeter data invalid, setting AC battery to 0 W standby");
+            }
+        }
+        return;
+    }
+
+    if (spStats->getAgeSeconds() > 30) {
+        return;
+    }
+
+    uint32_t settlingMs = std::clamp<uint32_t>(config.PowerLimiter.AcBatterySettlingMs, 1500U, 30000U);
+    if (_acLastCmdMs > 0) {
+        uint32_t elapsed = now - _acLastCmdMs;
+        if (elapsed < _acEffectiveSettlingMs) {
+            return;
+        }
+        if (PowerMeter.getLastUpdate() <= _acLastCmdMs && elapsed < (_acEffectiveSettlingMs + 2000U)) {
+            return;
+        }
+    }
+
+    float meterWatts = PowerMeter.getPowerTotal();
+    int16_t targetConsumption = config.PowerLimiter.TargetPowerConsumption;
+    uint16_t hysteresis = std::max<uint16_t>(config.PowerLimiter.TargetPowerConsumptionHysteresis, 20U);
+
+    float error = meterWatts - static_cast<float>(targetConsumption);
+    if (std::abs(error) <= static_cast<float>(hysteresis)) {
+        return;
+    }
+
+    int16_t currentBatAc = Battery.getAcPowerActual();
+    int32_t desired32 = static_cast<int32_t>(currentBatAc) + std::lround(error);
+
+    int32_t maxDischarge = static_cast<int32_t>(std::min<uint16_t>(config.Battery.Zendure.MaxOutput, INT16_MAX));
+    int32_t maxCharge = static_cast<int32_t>(std::min<uint16_t>(config.Battery.Zendure.MaxCharge, INT16_MAX));
+    desired32 = std::clamp(desired32, -maxCharge, maxDischarge);
+
+    if (std::abs(desired32) < static_cast<int32_t>(config.PowerLimiter.AcBatteryMinPower)) {
+        desired32 = 0;
+    }
+
+    if (spStats->isSoCValid()) {
+        float soc = spStats->getSoC();
+        if (desired32 < 0 && soc >= static_cast<float>(config.Battery.Zendure.MaxSoC)) {
+            desired32 = 0;
+        } else if (desired32 > 0 && soc <= static_cast<float>(config.Battery.Zendure.MinSoC)) {
+            desired32 = 0;
+        }
+    }
+
+    int16_t desired = static_cast<int16_t>(desired32);
+
+    if (_acLastTarget.has_value() && *_acLastTarget == desired) {
+        return;
+    }
+
+    if (desired != 0 && _acLastTarget.has_value() && *_acLastTarget != 0 && ((desired > 0) == (*_acLastTarget > 0))) {
+        int32_t minStep = std::max<int32_t>(static_cast<int32_t>(hysteresis) / 2, 10);
+        if (std::abs(desired - *_acLastTarget) < minStep) {
+            return;
+        }
+    }
+
+    bool isModeFlip = _acLastTarget.has_value() && ((*_acLastTarget > 0 && desired < 0) || (*_acLastTarget < 0 && desired > 0));
+
+    if (Battery.setAcPowerTarget(desired)) {
+        _acLastCmdMs = now;
+        _acLastTarget = desired;
+        _acEffectiveSettlingMs = isModeFlip ? std::max<uint32_t>(settlingMs, 6000U) : settlingMs;
+        DTU_LOGD("AC-DPL: meter=%.1f W, actualBat=%d W, newTarget=%d W (settling=%" PRIu32 " ms)",
+            meterWatts, currentBatAc, desired, _acEffectiveSettlingMs);
+    }
 }

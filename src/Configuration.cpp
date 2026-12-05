@@ -238,6 +238,10 @@ void ConfigurationClass::serializePowerLimiterConfig(PowerLimiterConfig const& s
     target["inverter_channel_id_for_dc_voltage"] = source.InverterChannelIdForDcVoltage;
     target["inverter_restart_hour"] = source.RestartHour;
     target["total_upper_power_limit"] = source.TotalUpperPowerLimit;
+    target["ac_battery_enabled"] = source.AcBatteryEnabled;
+    target["ac_battery_throttle_solar_at_full"] = source.AcBatteryThrottleSolarAtFull;
+    target["ac_battery_settling_ms"] = source.AcBatterySettlingMs;
+    target["ac_battery_min_power"] = source.AcBatteryMinPower;
 
     JsonArray inverters = target["inverters"].to<JsonArray>();
     for (size_t i = 0; i < INV_MAX_COUNT; ++i) {
@@ -710,6 +714,10 @@ void ConfigurationClass::deserializePowerLimiterConfig(JsonObject const& source,
     target.InverterChannelIdForDcVoltage = source["inverter_channel_id_for_dc_voltage"] | POWERLIMITER_INVERTER_CHANNEL_ID;
     target.RestartHour = source["inverter_restart_hour"] | POWERLIMITER_RESTART_HOUR;
     target.TotalUpperPowerLimit = source["total_upper_power_limit"] | POWERLIMITER_UPPER_POWER_LIMIT;
+    target.AcBatteryEnabled = source["ac_battery_enabled"] | POWERLIMITER_AC_BATTERY_ENABLED;
+    target.AcBatteryThrottleSolarAtFull = source["ac_battery_throttle_solar_at_full"] | POWERLIMITER_AC_BATTERY_THROTTLE_SOLAR_AT_FULL;
+    target.AcBatterySettlingMs = source["ac_battery_settling_ms"] | POWERLIMITER_AC_BATTERY_SETTLING_MS;
+    target.AcBatteryMinPower = source["ac_battery_min_power"] | POWERLIMITER_AC_BATTERY_MIN_POWER;
 
     JsonArray inverters = source["inverters"].as<JsonArray>();
     for (size_t i = 0; i < INV_MAX_COUNT; ++i) {
