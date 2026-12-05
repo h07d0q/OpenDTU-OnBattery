@@ -46,9 +46,10 @@ private:
 
     std::optional<int16_t> _pendingAcTarget = std::nullopt;
     std::optional<int16_t> _lastSentAcTarget = std::nullopt;
+    std::optional<uint16_t> _reportedChargeMaxLimit = std::nullopt;
     bool _targetDirty = false;
     int16_t _acPowerActual = 0;
-    bool _socLimitsSynced = false;
+    uint32_t _lastSettingsSyncMs = 0;
 };
 
 } // namespace Batteries::Zendure

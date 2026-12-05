@@ -153,6 +153,7 @@ namespace Batteries::Zendure {
 #define ZENDURE_REPORT_INPUT_LIMIT                  "inputLimit"
 #define ZENDURE_REPORT_OUTPUT_LIMIT                 "outputLimit"
 #define ZENDURE_REPORT_INVERSE_MAX_POWER            "inverseMaxPower"
+#define ZENDURE_REPORT_CHARGE_MAX_LIMIT             "chargeMaxLimit"
 #define ZENDURE_REPORT_HEAT_STATE                   "heatState"
 #define ZENDURE_REPORT_AUTO_SHUTDOWN                "hubState"
 #define ZENDURE_REPORT_BUZZER_SWITCH                "buzzerSwitch"

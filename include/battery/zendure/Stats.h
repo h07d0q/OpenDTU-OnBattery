@@ -491,6 +491,11 @@ class PackStats {
         String getSerial() const { return _serial; }
 
         inline uint8_t getCellCount() const { return _cellCount; }
+        inline void setCellCount(uint8_t cellCount) {
+            if (cellCount > 0) {
+                _cellCount = cellCount;
+            }
+        }
         inline String getName() const { return _name; }
 
         static std::shared_ptr<PackStats> fromSerial(String serial) {
@@ -512,6 +517,9 @@ class PackStats {
                 }
                 if (serial.startsWith("ABB3")) {
                     return std::make_shared<PackStats>(PackStats(serial, "AIO2400", 2400));
+                }
+                if (serial.startsWith("BEAA")) {
+                    return std::make_shared<PackStats>(PackStats(serial, "SF4000 Pack", 8000, 8));
                 }
             }
             if (!serial.isEmpty()) {
