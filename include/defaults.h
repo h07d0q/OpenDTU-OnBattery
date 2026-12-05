@@ -3,7 +3,7 @@
 
 #define SERIAL_BAUDRATE 115200
 
-#define APP_HOSTNAME "OpenDTU-%06X"
+#define APP_HOSTNAME "OpenDTU-$id$"
 
 #define HTTP_PORT 80
 
@@ -19,6 +19,9 @@
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 #define WIFI_DHCP true
+#define WIFI_RESCAN_ENABLED false
+#define WIFI_RESCAN_INTERVAL 44 // minutes
+#define WIFI_RESCAN_THRESHOLD 10 // dB
 
 #define MDNS_ENABLED false
 
@@ -209,3 +212,6 @@
 #define GRIDCHARGER_HUAWEI_INPUT_CURRENT_LIMIT 0.0
 #define GRIDCHARGER_HUAWEI_FAN_ONLINE_FULL_SPEED false
 #define GRIDCHARGER_HUAWEI_FAN_OFFLINE_FULL_SPEED false
+
+#define MODBUS_SERVER_ENABLED false
+#define MODBUS_SERVER_PORT 502U

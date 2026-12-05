@@ -204,17 +204,21 @@ export default defineComponent({
             const authString = authUrl();
             const webSocketUrl = `${protocol === 'https:' ? 'wss' : 'ws'}://${authString}${host}/console`;
 
-            this.socket = new WebSocketService(webSocketUrl, {
-                onMessage: this.handleMessage,
-                onOpen: () => {
-                    console.log('WebSocket connected');
-                    this.isWebsocketConnected = true;
+            this.socket = new WebSocketService(
+                webSocketUrl,
+                {
+                    onMessage: this.handleMessage,
+                    onOpen: () => {
+                        console.log('WebSocket connected');
+                        this.isWebsocketConnected = true;
+                    },
+                    onClose: () => {
+                        console.log('WebSocket closed');
+                        this.isWebsocketConnected = false;
+                    },
                 },
-                onClose: () => {
-                    console.log('WebSocket closed');
-                    this.isWebsocketConnected = false;
-                },
-            });
+                { pauseWhenHidden: false } // keep collecting log lines in the background
+            );
 
             // Listen to window events , When the window closes , Take the initiative to disconnect websocket Connect
             window.onbeforeunload = () => {
@@ -224,7 +228,11 @@ export default defineComponent({
             this.socket?.connect();
         },
         getLineClass(line: string): string {
-            const found = Object.entries(this.levelMap).find(([tag]) => line.includes(tag));
+            // Only match the level tag at the start of the line. Matching it
+            // anywhere misclassifies lines whose message contains the tag as
+            // plain text, e.g. "I (...) ... 372 W (max 1000 W)" would match
+            // 'W (' and be treated as a warning.
+            const found = Object.entries(this.levelMap).find(([tag]) => line.startsWith(tag));
             return found ? found[1] : 'default';
         },
         handleScroll() {
