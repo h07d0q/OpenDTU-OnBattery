@@ -29,8 +29,17 @@ void Stats::getLiveViewData(JsonVariant& root) const
     addLiveViewTextInSection(root, section, "zendure.chargeThroughState", "zendure.chargeThroughStates." + std::string(chargeThroughStateToString(_charge_through_state)));
     addLiveViewInSection(root, section, "lastFullCharge", _last_full_hours, "h", 0);
     addLiveViewInSection(root, section, "lastEmptyCharge", _last_empty_hours, "h", 0);
-    addLiveViewInSection(root, section, "remainOutTime", _remain_out_time, "min", 0);
-    addLiveViewInSection(root, section, "remainInTime", _remain_in_time, "min", 0);
+    auto formatMinutesHHmm = [&](const char* key, const std::optional<uint16_t>& minutes) {
+        if (minutes.has_value()) {
+            char timeBuf[16];
+            snprintf(timeBuf, sizeof(timeBuf), "%02u:%02u", *minutes / 60U, *minutes % 60U);
+            addLiveViewTextInSection(root, section, key, std::string(timeBuf), false);
+        } else {
+            addLiveViewTextInSection(root, section, key, "unavail", true);
+        }
+    };
+    formatMinutesHHmm("remainOutTime", _remain_out_time);
+    formatMinutesHHmm("remainInTime", _remain_in_time);
     addLiveViewInSection(root, section, "zendure.keepUntil", _keep_until_minutes, "min", 0);
 
     // values go into the "Settings" card of the web application
@@ -59,7 +68,7 @@ void Stats::getLiveViewData(JsonVariant& root) const
     }
 
     // pack data goes to dedicated cards of the web application
-    char buff[30];
+    char buff[48];
     for (const auto& [index, value] : _packData) {
         snprintf(buff, sizeof(buff), "_%s [%s]", value->getName().c_str(), value->getSerial().c_str());
         section = std::string(buff);

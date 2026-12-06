@@ -146,16 +146,21 @@ void WebApiWsLiveClass::generateOnBatteryJsonResponse(JsonVariant& root, bool al
                 addTotalField(batteryObj, "soc", spStats->getSoC(), "%", spStats->getSoCPrecision());
             }
 
-            if (spStats->isVoltageValid()) {
-                addTotalField(batteryObj, "voltage", spStats->getVoltage(), "V", 2);
-            }
+            if (Battery.supportsAcPowerControl()) {
+                int16_t acPower = Battery.getAcPowerActual();
+                addTotalField(batteryObj, "power", -static_cast<float>(acPower), "W", 0);
+            } else {
+                if (spStats->isVoltageValid()) {
+                    addTotalField(batteryObj, "voltage", spStats->getVoltage(), "V", 2);
+                }
 
-            if (spStats->isCurrentValid()) {
-                addTotalField(batteryObj, "current", spStats->getChargeCurrent(), "A", spStats->getChargeCurrentPrecision());
-            }
+                if (spStats->isCurrentValid()) {
+                    addTotalField(batteryObj, "current", spStats->getChargeCurrent(), "A", spStats->getChargeCurrentPrecision());
+                }
 
-            if (spStats->isVoltageValid() && spStats->isCurrentValid()) {
-                addTotalField(batteryObj, "power", spStats->getVoltage() * spStats->getChargeCurrent(), "W", 1);
+                if (spStats->isVoltageValid() && spStats->isCurrentValid()) {
+                    addTotalField(batteryObj, "power", spStats->getVoltage() * spStats->getChargeCurrent(), "W", 1);
+                }
             }
 
             batteryObj["isDataValid"] = spStats->getAgeSeconds() < 30;
@@ -176,7 +181,8 @@ void WebApiWsLiveClass::generateOnBatteryJsonResponse(JsonVariant& root, bool al
             if (pL2) { addTotalField(powerMeterObj, "PowerL2", *pL2, "W", 1); }
             auto pL3 = PowerMeter.getPowerL3();
             if (pL3) { addTotalField(powerMeterObj, "PowerL3", *pL3, "W", 1); }
-            float consumption = PowerMeter.getPowerTotal() + Datastore.getTotalAcPowerEnabled();
+            float consumption = PowerMeter.getPowerTotal() + Datastore.getTotalAcPowerEnabled()
+                + (Battery.supportsAcPowerControl() ? static_cast<float>(Battery.getAcPowerActual()) : 0.0f);
             addTotalField(powerMeterObj, "Consumption", consumption, "W", 1);
             powerMeterObj["isDataValid"] = PowerMeter.isDataValid();
         }
