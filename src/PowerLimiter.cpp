@@ -1197,6 +1197,14 @@ void PowerLimiterClass::updateAcCoupledBattery()
         return;
     }
 
+    if (spStats->isCalibrating()) {
+        if (_acLastTarget.has_value()) {
+            _acLastTarget.reset();
+            DTU_LOGI("AC-DPL: paused while battery calibration (socStatus=1) is active");
+        }
+        return;
+    }
+
     uint32_t settlingMs = std::clamp<uint32_t>(config.PowerLimiter.AcBatterySettlingMs, 1500U, 30000U);
     if (_acLastCmdMs > 0) {
         uint32_t elapsed = now - _acLastCmdMs;

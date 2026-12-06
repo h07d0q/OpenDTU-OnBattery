@@ -45,6 +45,8 @@ void HassIntegration::publishSensors() const
     publishSensor("Max Charge Power", NULL, "settings/chargeMaxLimit", "power", NULL, "W");
     publishSensor("AC Mode", NULL, "acMode");
     publishSensor("AC Grid Input Power", "mdi:transmission-tower-export", "gridInputPower", "power", "measurement", "W");
+    publishBinarySensor("Calibration Active", "mdi:battery-sync", "calibrating", "1", "0");
+    publishSensor("Calibration Time", "mdi:timer-outline", "batCalTime", "duration", "measurement", "min");
     publishSensor("Minimum State of Charge", NULL, "settings/stateOfChargeMin", NULL, NULL, "%");
     publishSensor("Maximum State of Charge", NULL, "settings/stateOfChargeMax", NULL, NULL, "%");
     publishSensor("Bypass Mode", NULL, "settings/bypassMode");

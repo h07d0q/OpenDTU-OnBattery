@@ -1,6 +1,7 @@
 {
     "menu": {
         "LiveView": "Live-Ansicht",
+        "History": "Historie",
         "Settings": "Einstellungen",
         "NetworkSettings": "Netzwerk",
         "NTPSettings": "NTP",
@@ -58,6 +59,66 @@
     "dataagedisplay": {
         "DataAge": "Letzte Aktualisierung",
         "SecondsSince": "vor 0 s | vor 1 s | vor {n} s"
+    },
+    "energyflow": {
+        "Title": "Energiefluss (Live)",
+        "Pv": "PV",
+        "Grid": "Netz",
+        "Home": "Haus",
+        "Battery": "Speicher",
+        "Consumption": "Verbrauch",
+        "Import": "Bezug",
+        "Export": "Einspeisung",
+        "Balanced": "0 W",
+        "Charging": "Lädt",
+        "Discharging": "Entlädt",
+        "Standby": "Standby",
+        "Calibrating": "Kalibrierung aktiv",
+        "CalibratingShort": "Kalibrierung"
+    },
+    "history": {
+        "Title": "Verlauf",
+        "CapturedTooltip": "Erfasste Verlaufsspanne im {mem} (5-s-Takt + LittleFS-Backup)",
+        "Pv": "PV",
+        "Load": "Haus",
+        "Grid": "Netz",
+        "Battery": "Speicher",
+        "Soc": "SoC",
+        "Live": "Live",
+        "GestureHint": "Ziehen / 2-Finger-Wischen: Zeit verschieben · Doppeltipp / Mausrad: Zoom",
+        "HoverHint": "Maus / Finger über das Diagramm bewegen für Detailwerte",
+        "Collecting": "Sammle Verlaufsdaten (alle 5 s)..."
+    },
+    "historypage": {
+        "Title": "Energie-Historie",
+        "SelectDate": "Datum",
+        "Today": "Heute",
+        "AllMonths": "Alle Monate",
+        "Date": "Datum",
+        "PvEnergy": "PV-Erzeugung",
+        "BatCharged": "Speicher geladen",
+        "BatDischarged": "Speicher entladen",
+        "GridImport": "Netzbezug",
+        "GridExport": "Netzeinspeisung",
+        "LoadEnergy": "Hausverbrauch",
+        "Autarky": "Autarkie",
+        "DayCurveTitle": "Tagesverlauf ({date})",
+        "NoCurveForDate": "Für dieses Datum liegt keine hochaufgelöste Kurve vor (nur Tagessummen).",
+        "DailyOverview": "Tageswerte (LittleFS)",
+        "NoDailyData": "Noch keine Tagesdaten gespeichert.",
+        "Total": "Summe",
+        "ManageData": "Historische Daten verwalten",
+        "DeleteDay": "Diesen Tag löschen",
+        "ClearCurve": "Verlaufskurve leeren (PSRAM)",
+        "ClearDaily": "Tageswerte löschen (LittleFS)",
+        "ClearAll": "Alle historischen Daten löschen",
+        "ConfirmDeleteTitle": "Daten löschen?",
+        "ConfirmDeleteBtn": "Endgültig löschen",
+        "ConfirmDeleteDay": "Tagesdaten für {date} wirklich löschen?",
+        "ConfirmClearCurve": "Gesamten 5-Sekunden-Leistungsverlauf wirklich löschen?",
+        "ConfirmClearDaily": "Alle gespeicherten Tagesenergien wirklich löschen?",
+        "ConfirmClearAll": "Alle gespeicherten Kurven- und Tagesdaten wirklich unwiderruflich löschen?",
+        "DeleteSuccess": "Historische Daten gelöscht."
     },
     "apiresponse": {
         "1001": "Einstellungen gespeichert!",
@@ -471,6 +532,8 @@
         "MpptTotalPower": "Solarladeregler Gesamtleistung",
         "BatteryCharge": "Batterie Ladezustand",
         "BatteryPower": "Batterie Leistung",
+        "BatteryChargeToday": "Geladen heute",
+        "BatteryDischargeToday": "Entladen heute",
         "HomePower": "Leistung / Netz",
         "GridChargerPower": "Netzladegerät AC Leistung",
         "Consumption": "Gesamtverbrauch"
@@ -1435,7 +1498,13 @@
             },
             "batteryProtection": "Batterieschutz",
             "batteryProtectionHysteresis": "@:powerlimiteradmin.TargetPowerConsumptionHysteresis",
-            "packMinSoc": "Minimaler Pack Ladezustand"
+            "packMinSoc": "Minimaler Pack Ladezustand",
+            "socStatus": "Kalibrierungsstatus",
+            "socStates": {
+                "normal": "Normal",
+                "calibrating": "Kalibrierung"
+            },
+            "batCalTime": "Kalibrierungsdauer"
         }
     }
 }

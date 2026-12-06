@@ -4,6 +4,7 @@
  */
 #include "WebApi_ws_live.h"
 #include "Datastore.h"
+#include "EnergyHistory.h"
 #include "Utils.h"
 #include "WebApi.h"
 #include <battery/Controller.h>
@@ -164,6 +165,13 @@ void WebApiWsLiveClass::generateOnBatteryJsonResponse(JsonVariant& root, bool al
             }
 
             batteryObj["isDataValid"] = spStats->getAgeSeconds() < 30;
+            batteryObj["calibrating"] = spStats->isCalibrating();
+
+            float batChargeTodayWh = 0.0f;
+            float batDischargeTodayWh = 0.0f;
+            EnergyHistory.getTodayBatteryWh(batChargeTodayWh, batDischargeTodayWh);
+            addTotalField(batteryObj, "chargeToday", batChargeTodayWh, "Wh", 0);
+            addTotalField(batteryObj, "dischargeToday", batDischargeTodayWh, "Wh", 0);
         }
 
         if (!all) { _lastPublishBattery = millis(); }

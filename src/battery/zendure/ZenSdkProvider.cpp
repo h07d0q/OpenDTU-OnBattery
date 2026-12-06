@@ -156,7 +156,8 @@ void ZenSdkProvider::loop()
             _stats->_reachable = true;
 
             auto const& zCfg = Configuration.get().Battery.Zendure;
-            if (zCfg.ControlMode != BatteryZendureConfig::ControlMode::ControlModeReadOnly
+            if (!_stats->isCalibrating()
+                && zCfg.ControlMode != BatteryZendureConfig::ControlMode::ControlModeReadOnly
                 && (ms - _lastSettingsSyncMs >= 30000U || _lastSettingsSyncMs == 0)) {
                 JsonDocument doc;
                 bool needsSync = false;
@@ -287,6 +288,20 @@ bool ZenSdkProvider::pollReport()
             _stats->_ac_mode = *acModeVal;
         }
 
+        auto socStatusVal = Utils::getJsonElement<uint8_t>(*props, ZENDURE_REPORT_SOC_STATUS);
+        if (socStatusVal.has_value()) {
+            if (_stats->_soc_status != *socStatusVal) {
+                DTU_LOGI("Zendure socStatus changed to %" PRIu8 " (%s)", *socStatusVal,
+                    *socStatusVal == 1U ? "Calibrating" : "Normal");
+            }
+            _stats->_soc_status = *socStatusVal;
+        }
+
+        auto batCalTimeVal = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_BAT_CAL_TIME);
+        if (batCalTimeVal.has_value()) {
+            _stats->_bat_cal_time = *batCalTimeVal;
+        }
+
         auto acOut = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_AC_OUTPUT_POWER);
         if (acOut.has_value() && !_stats->_output_power.has_value()) {
             _stats->setOutputPower(*acOut);
@@ -388,6 +403,12 @@ void ZenSdkProvider::updateAcPowerActual()
 
 bool ZenSdkProvider::setAcPowerTarget(int16_t watts)
 {
+    if (_stats->isCalibrating()) {
+        _targetDirty = false;
+        _pendingAcTarget.reset();
+        return false;
+    }
+
     auto const& zCfg = Configuration.get().Battery.Zendure;
     if (zCfg.ControlMode == BatteryZendureConfig::ControlMode::ControlModeReadOnly) {
         return false;

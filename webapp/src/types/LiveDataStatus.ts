@@ -92,6 +92,9 @@ export interface Battery {
     power?: ValueObject;
     current?: ValueObject;
     isDataValid?: boolean;
+    calibrating?: boolean;
+    chargeToday?: ValueObject;
+    dischargeToday?: ValueObject;
 }
 
 export interface PowerMeter {

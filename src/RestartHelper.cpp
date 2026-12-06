@@ -4,6 +4,7 @@
  */
 #include "RestartHelper.h"
 #include "Display_Graphic.h"
+#include "EnergyHistory.h"
 #include "Led_Single.h"
 #include "RuntimeData.h"
 #include <Esp.h>
@@ -36,7 +37,10 @@ void RestartHelperClass::loop()
         Display.setStatus(false);
 
         // write the runtime data to LittleFS, but do not write if last write operation was less than 1 min ago
-        if (_saveRuntimeData) { Runtime.writeAll(1); }
+        if (_saveRuntimeData) {
+            Runtime.writeAll(1);
+            EnergyHistory.saveSnapshot();
+        }
     } else {
         ESP.restart();
     }

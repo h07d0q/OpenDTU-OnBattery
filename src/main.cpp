@@ -5,6 +5,7 @@
 #include "Configuration.h"
 #include "Datastore.h"
 #include "Display_Graphic.h"
+#include "EnergyHistory.h"
 #include "I18n.h"
 #include "InverterSettings.h"
 #include "Led_Single.h"
@@ -155,6 +156,7 @@ void setup()
     GridCharger.init(scheduler);
     Battery.init(scheduler);
     ModbusServer.init(scheduler);
+    EnergyHistory.init(scheduler);
     // ... and here
 
     Runtime.read(); // Read runtime values from all components that are registered to read on startup

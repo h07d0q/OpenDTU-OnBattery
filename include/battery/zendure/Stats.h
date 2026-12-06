@@ -192,6 +192,7 @@ public:
     }
 
     bool supportsAlarmsAndWarnings() const final { return false; }
+    bool isCalibrating() const final { return _soc_status.value_or(0) == 1U; }
 
     std::map<size_t, std::shared_ptr<PackStats>> getPackDataList() const { return _packData; }
 
@@ -430,6 +431,8 @@ private:
     std::optional<uint16_t> _output_limit = std::nullopt;
     std::optional<uint8_t> _ac_mode = std::nullopt;
     std::optional<uint16_t> _grid_input_power = std::nullopt;
+    std::optional<uint8_t> _soc_status = std::nullopt;
+    std::optional<uint16_t> _bat_cal_time = std::nullopt;
 
     std::optional<float> _efficiency = std::nullopt;
     std::optional<uint16_t> _capacity = std::nullopt;

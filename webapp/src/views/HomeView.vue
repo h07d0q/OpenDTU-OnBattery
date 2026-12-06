@@ -8,6 +8,23 @@
         @reload="reloadData"
     >
         <HintView :hints="liveData.hints" />
+        <div
+            class="row gy-3 mt-0 mb-3"
+            v-if="liveData?.total && (hasInverters || liveData.power_meter?.enabled || liveData.battery?.enabled || liveData.solarcharger?.enabled)"
+        >
+            <div class="col-12 col-lg-5">
+                <EnergyFlowCard
+                    :totalData="liveData.total"
+                    :hasInverters="hasInverters"
+                    :solarChargerData="liveData.solarcharger"
+                    :totalBattData="liveData.battery"
+                    :powerMeterData="liveData.power_meter"
+                />
+            </div>
+            <div class="col-12 col-lg-7">
+                <EnergyHistoryChart />
+            </div>
+        </div>
         <InverterTotalInfo
             :totalData="liveData.total"
             :hasInverters="hasInverters"
@@ -530,6 +547,8 @@ import BasePage from '@/components/BasePage.vue';
 import BootstrapAlert from '@/components/BootstrapAlert.vue';
 import DataAgeDisplay from '@/components/DataAgeDisplay.vue';
 import DevInfo from '@/components/DevInfo.vue';
+import EnergyFlowCard from '@/components/EnergyFlowCard.vue';
+import EnergyHistoryChart from '@/components/EnergyHistoryChart.vue';
 import EventLog from '@/components/EventLog.vue';
 import GridProfile from '@/components/GridProfile.vue';
 import HintView from '@/components/HintView.vue';
@@ -570,6 +589,8 @@ export default defineComponent({
         BootstrapAlert,
         DataAgeDisplay,
         DevInfo,
+        EnergyFlowCard,
+        EnergyHistoryChart,
         EventLog,
         GridProfile,
         HintView,

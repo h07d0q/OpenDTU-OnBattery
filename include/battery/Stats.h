@@ -70,6 +70,7 @@ public:
     bool supportsFullChargeRequest() const { return _fullChargeRequest.has_value(); }
 
     virtual bool supportsAlarmsAndWarnings() const { return true; };
+    virtual bool isCalibrating() const { return false; }
 
 protected:
     virtual void mqttPublish() const;

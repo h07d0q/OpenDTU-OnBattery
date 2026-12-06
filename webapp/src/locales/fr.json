@@ -1,6 +1,7 @@
 {
     "menu": {
         "LiveView": "Direct",
+        "History": "Historique",
         "Settings": "Paramètres",
         "NetworkSettings": "Réseau",
         "NTPSettings": "Heure locale",
@@ -55,6 +56,66 @@
     "dataagedisplay": {
         "DataAge": "Âge des données",
         "SecondsSince": "0 s | 1 s | {n} s"
+    },
+    "energyflow": {
+        "Title": "Flux d'énergie (Direct)",
+        "Pv": "PV",
+        "Grid": "Réseau",
+        "Home": "Maison",
+        "Battery": "Batterie",
+        "Consumption": "Conso.",
+        "Import": "Soutirage",
+        "Export": "Injection",
+        "Balanced": "0 W",
+        "Charging": "Charge",
+        "Discharging": "Décharge",
+        "Standby": "Veille",
+        "Calibrating": "Calibration active",
+        "CalibratingShort": "Calibration"
+    },
+    "history": {
+        "Title": "Historique",
+        "CapturedTooltip": "Durée enregistrée en {mem} (intervalle 5 s + sauvegarde LittleFS)",
+        "Pv": "PV",
+        "Load": "Maison",
+        "Grid": "Réseau",
+        "Battery": "Batterie",
+        "Soc": "SoC",
+        "Live": "Direct",
+        "GestureHint": "Glisser / 2 doigts : défiler · Double-tap / molette : zoomer",
+        "HoverHint": "Survolez le graphique pour voir les valeurs",
+        "Collecting": "Collecte des données (toutes les 5 s)..."
+    },
+    "historypage": {
+        "Title": "Historique énergétique",
+        "SelectDate": "Date",
+        "Today": "Aujourd'hui",
+        "AllMonths": "Tous les mois",
+        "Date": "Date",
+        "PvEnergy": "Production PV",
+        "BatCharged": "Batterie chargée",
+        "BatDischarged": "Batterie déchargée",
+        "GridImport": "Soutirage réseau",
+        "GridExport": "Injection réseau",
+        "LoadEnergy": "Consommation",
+        "Autarky": "Autarcie",
+        "DayCurveTitle": "Courbe du jour ({date})",
+        "NoCurveForDate": "Aucune courbe détaillée disponible pour cette date (totaux journaliers uniquement).",
+        "DailyOverview": "Totaux journaliers (LittleFS)",
+        "NoDailyData": "Aucune donnée journalière enregistrée.",
+        "Total": "Total",
+        "ManageData": "Gérer les données historiques",
+        "DeleteDay": "Supprimer ce jour",
+        "ClearCurve": "Vider les courbes (PSRAM)",
+        "ClearDaily": "Supprimer les totaux journaliers (LittleFS)",
+        "ClearAll": "Supprimer toutes les données historiques",
+        "ConfirmDeleteTitle": "Supprimer les données ?",
+        "ConfirmDeleteBtn": "Supprimer définitivement",
+        "ConfirmDeleteDay": "Supprimer les données journalières du {date} ?",
+        "ConfirmClearCurve": "Vider l'historique des courbes 5 s ?",
+        "ConfirmClearDaily": "Supprimer tous les totaux journaliers enregistrés ?",
+        "ConfirmClearAll": "Supprimer définitivement toutes les données historiques ?",
+        "DeleteSuccess": "Données historiques supprimées."
     },
     "apiresponse": {
         "1001": "Paramètres enregistrés !",
@@ -447,6 +508,8 @@
         "MpptTotalPower": "Puissance totale solaire",
         "BatteryCharge": "Battery Charge",
         "BatteryPower": "Battery Power",
+        "BatteryChargeToday": "Chargé aujourd'hui",
+        "BatteryDischargeToday": "Déchargé aujourd'hui",
         "HomePower": "Grid Power",
         "Consumption": "Consommation totale"
     },
@@ -1018,6 +1081,14 @@
         "ShowBatterySettings": "Show Current Settings",
         "CurrentSettings": "Current Battery Settings",
         "OpenSettings": "Open Battery Settings",
-        "NoSettingsValues": "No separate settings values are reported for this battery type."
+        "NoSettingsValues": "No separate settings values are reported for this battery type.",
+        "zendure": {
+            "socStatus": "Calibration status",
+            "socStates": {
+                "normal": "Normal",
+                "calibrating": "Calibrating"
+            },
+            "batCalTime": "Calibration time"
+        }
     }
 }

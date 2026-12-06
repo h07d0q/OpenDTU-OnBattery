@@ -139,35 +139,49 @@
                     </div>
                 </CardElement>
             </div>
-            <div class="col" v-if="totalBattData.power || totalBattData.current">
+            <div class="col" v-if="totalBattData.power || totalBattData.current || totalBattData.chargeToday || totalBattData.dischargeToday">
                 <CardElement
                     centerContent
-                    flexChildren
                     :textVariant="totalBattData.isDataValid === false ? 'text-bg-danger' : 'text-bg-primary'"
                     :text="$t('invertertotalinfo.BatteryPower')"
                 >
-                    <div class="flex-fill" v-if="totalBattData.power">
-                        <h2 class="mb-0">
-                            {{
-                                $n(totalBattData.power.v, 'decimal', {
-                                    minimumFractionDigits: totalBattData.power.d,
-                                    maximumFractionDigits: totalBattData.power.d,
-                                })
-                            }}
-                            <small class="text-muted">{{ totalBattData.power.u }}</small>
-                        </h2>
-                    </div>
+                    <div class="d-flex">
+                        <div class="flex-fill" v-if="totalBattData.power">
+                            <h2 class="mb-0">
+                                {{
+                                    $n(totalBattData.power.v, 'decimal', {
+                                        minimumFractionDigits: totalBattData.power.d,
+                                        maximumFractionDigits: totalBattData.power.d,
+                                    })
+                                }}
+                                <small class="text-muted">{{ totalBattData.power.u }}</small>
+                            </h2>
+                        </div>
 
-                    <div class="flex-fill" v-if="totalBattData.current">
-                        <h2 class="mb-0">
-                            {{
-                                $n(totalBattData.current.v, 'decimal', {
-                                    minimumFractionDigits: totalBattData.current.d,
-                                    maximumFractionDigits: totalBattData.current.d,
-                                })
-                            }}
-                            <small class="text-muted">{{ totalBattData.current.u }}</small>
-                        </h2>
+                        <div class="flex-fill" v-if="totalBattData.current">
+                            <h2 class="mb-0">
+                                {{
+                                    $n(totalBattData.current.v, 'decimal', {
+                                        minimumFractionDigits: totalBattData.current.d,
+                                        maximumFractionDigits: totalBattData.current.d,
+                                    })
+                                }}
+                                <small class="text-muted">{{ totalBattData.current.u }}</small>
+                            </h2>
+                        </div>
+                    </div>
+                    <div
+                        v-if="totalBattData.chargeToday || totalBattData.dischargeToday"
+                        class="small mt-1 text-white-75"
+                    >
+                        <div v-if="totalBattData.chargeToday">
+                            {{ $t('invertertotalinfo.BatteryChargeToday') }}:
+                            {{ formatWh(totalBattData.chargeToday.v) }}
+                        </div>
+                        <div v-if="totalBattData.dischargeToday">
+                            {{ $t('invertertotalinfo.BatteryDischargeToday') }}:
+                            {{ formatWh(totalBattData.dischargeToday.v) }}
+                        </div>
                     </div>
                 </CardElement>
             </div>
@@ -246,6 +260,24 @@ export default defineComponent({
     },
     mounted() {
         this.noTotals = this.totalsContainer?.children.length === 0 || false;
+    },
+    methods: {
+        formatWh(wh: number): string {
+            if (Math.abs(wh) >= 1000) {
+                return (
+                    this.$n(wh / 1000, 'decimal', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    }) + ' kWh'
+                );
+            }
+            return (
+                this.$n(wh, 'decimal', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                }) + ' Wh'
+            );
+        },
     },
 });
 </script>

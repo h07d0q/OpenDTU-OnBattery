@@ -7,6 +7,7 @@ import DeviceAdminView from '@/views/DeviceAdminView.vue';
 import DtuAdminView from '@/views/DtuAdminView.vue';
 import ErrorView from '@/views/ErrorView.vue';
 import FirmwareUpgradeView from '@/views/FirmwareUpgradeView.vue';
+import EnergyHistoryView from '@/views/EnergyHistoryView.vue';
 import HomeView from '@/views/HomeView.vue';
 import SolarChargerAdminView from '@/views/SolarChargerAdminView.vue';
 import PowerMeterAdminView from '@/views/PowerMeterAdminView.vue';
@@ -42,6 +43,11 @@ const router = createRouter({
             path: '/',
             name: 'Home',
             component: HomeView,
+        },
+        {
+            path: '/history',
+            name: 'History',
+            component: EnergyHistoryView,
         },
         {
             path: '/login',

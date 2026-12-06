@@ -1,6 +1,7 @@
 {
     "menu": {
         "LiveView": "Live View",
+        "History": "History",
         "Settings": "Settings",
         "NetworkSettings": "Network",
         "NTPSettings": "NTP",
@@ -59,6 +60,66 @@
     "dataagedisplay": {
         "DataAge": "Data Age",
         "SecondsSince": "0 s | 1 s | {n} s"
+    },
+    "energyflow": {
+        "Title": "Energy Flow (Live)",
+        "Pv": "PV",
+        "Grid": "Grid",
+        "Home": "Home",
+        "Battery": "Battery",
+        "Consumption": "Load",
+        "Import": "Import",
+        "Export": "Export",
+        "Balanced": "0 W",
+        "Charging": "Charging",
+        "Discharging": "Discharging",
+        "Standby": "Standby",
+        "Calibrating": "Calibration active",
+        "CalibratingShort": "Calibrating"
+    },
+    "history": {
+        "Title": "History",
+        "CapturedTooltip": "Captured history span in {mem} (5 s interval + LittleFS backup)",
+        "Pv": "PV",
+        "Load": "Load",
+        "Grid": "Grid",
+        "Battery": "Battery",
+        "Soc": "SoC",
+        "Live": "Live",
+        "GestureHint": "Drag / 2-finger swipe: pan timeline · Double-tap / wheel: zoom",
+        "HoverHint": "Hover or touch chart for detailed values",
+        "Collecting": "Collecting history samples (every 5 s)..."
+    },
+    "historypage": {
+        "Title": "Energy History",
+        "SelectDate": "Date",
+        "Today": "Today",
+        "AllMonths": "All months",
+        "Date": "Date",
+        "PvEnergy": "PV Generation",
+        "BatCharged": "Battery Charged",
+        "BatDischarged": "Battery Discharged",
+        "GridImport": "Grid Import",
+        "GridExport": "Grid Export",
+        "LoadEnergy": "Consumption",
+        "Autarky": "Autarky",
+        "DayCurveTitle": "Day Power Curve ({date})",
+        "NoCurveForDate": "No detailed power curve available for this date (only daily energy totals).",
+        "DailyOverview": "Daily Energy Totals (LittleFS)",
+        "NoDailyData": "No daily energy data recorded yet.",
+        "Total": "Total",
+        "ManageData": "Manage Historical Data",
+        "DeleteDay": "Delete this day",
+        "ClearCurve": "Clear Power Curves (PSRAM)",
+        "ClearDaily": "Clear Daily Totals (LittleFS)",
+        "ClearAll": "Delete All Historical Data",
+        "ConfirmDeleteTitle": "Delete Data?",
+        "ConfirmDeleteBtn": "Delete Permanently",
+        "ConfirmDeleteDay": "Really delete daily data for {date}?",
+        "ConfirmClearCurve": "Really clear all 5-second power curve samples?",
+        "ConfirmClearDaily": "Really delete all stored daily energy totals?",
+        "ConfirmClearAll": "Really delete all stored power curves and daily energy data?",
+        "DeleteSuccess": "Historical data cleared."
     },
     "apiresponse": {
         "1001": "Settings saved!",
@@ -472,6 +533,8 @@
         "MpptTotalPower": "Solar Charger Total Power",
         "BatteryCharge": "Battery Charge",
         "BatteryPower": "Battery Power",
+        "BatteryChargeToday": "Charged today",
+        "BatteryDischargeToday": "Discharged today",
         "HomePower": "Grid Power",
         "GridChargerPower": "Grid Charger AC Power",
         "Consumption": "Total Consumption"
@@ -1439,7 +1502,13 @@
             },
             "batteryProtection": "Battery Protection",
             "batteryProtectionHysteresis": "@:powerlimiteradmin.TargetPowerConsumptionHysteresis",
-            "packMinSoc": "Minimum Pack State of Charge"
+            "packMinSoc": "Minimum Pack State of Charge",
+            "socStatus": "Calibration status",
+            "socStates": {
+                "normal": "Normal",
+                "calibrating": "Calibrating"
+            },
+            "batCalTime": "Calibration time"
         }
     }
 }

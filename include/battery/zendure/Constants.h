@@ -171,6 +171,8 @@ namespace Batteries::Zendure {
 #define ZENDURE_REPORT_MASTER_SWITCH                "masterSwitch"
 #define ZENDURE_REPORT_AC_MODE                      "acMode"
 #define ZENDURE_REPORT_INPUT_MODE                   "inputMode"
+#define ZENDURE_REPORT_SOC_STATUS                   "socStatus"
+#define ZENDURE_REPORT_BAT_CAL_TIME                 "batCalTime"
 
 // momentary values - may not sum up correctly!
 #define ZENDURE_REPORT_SOLAR_POWER_MPPT_1           "solarPower1"

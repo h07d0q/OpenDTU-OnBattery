@@ -24,6 +24,9 @@ void Stats::getLiveViewData(JsonVariant& root) const
     addLiveViewInSection(root, section, "useableCapacity", getUseableCapacity(), "Wh", 0, true);
     addLiveViewTextInSection(root, section, "zendure.mainState", "zendure.mainStates." + std::string(stateToString(_state)));
     addLiveViewTextInSection(root, section, "zendure.controlState", "zendure.controlStates." + std::string(controlStateToString(_controlState)));
+    if (_soc_status.has_value()) {
+        addLiveViewTextInSection(root, section, "zendure.socStatus", *_soc_status == 1U ? "zendure.socStates.calibrating" : "zendure.socStates.normal");
+    }
     addLiveViewBooleanInSection(root, section, "heatState", _heat_state);
     addLiveViewBooleanInSection(root, section, "bypassState", _bypass_state);
     addLiveViewTextInSection(root, section, "zendure.chargeThroughState", "zendure.chargeThroughStates." + std::string(chargeThroughStateToString(_charge_through_state)));
@@ -59,6 +62,7 @@ void Stats::getLiveViewData(JsonVariant& root) const
     addLiveViewBooleanInSection(root, section, "autoShutdown", _auto_shutdown);
     addLiveViewTextInSection(root, section, "bypassMode", std::string(bypassModeToString(_bypass_mode)));
     addLiveViewBooleanInSection(root, section, "buzzer", _buzzer);
+    addLiveViewInSection(root, section, "zendure.batCalTime", _bat_cal_time, "min", 0);
 
     // values go into the "Solar Panels" card of the web application
     if (config.Battery.Zendure.ConnectionType != BatteryZendureConfig::ConnectionType_t::ZendureMqtt && (_solar_power_1.has_value() || _solar_power_2.has_value())) {
@@ -144,6 +148,11 @@ void Stats::mqttPublish() const
     publish("battery/inputPower", _input_power);
     publish("battery/gridInputPower", _grid_input_power);
     publish("battery/acMode", _ac_mode);
+    if (_soc_status.has_value()) {
+        publish("battery/socStatus", *_soc_status);
+        publish("battery/calibrating", *_soc_status == 1U ? 1U : 0U);
+    }
+    publish("battery/batCalTime", _bat_cal_time);
     publish("battery/bypass", boolToString(_bypass_state));
     publish("battery/lastFullCharge", _last_full_hours);
     publish("battery/lastEmpty", _last_empty_hours);
