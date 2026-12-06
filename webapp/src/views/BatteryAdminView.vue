@@ -632,7 +632,11 @@
                             "
                         >
                             <InputElement
-                                :label="$t('batteryadmin.ZendureMaxOutput')"
+                                :label="
+                                    batteryConfigList.zendure.connection_type == 2
+                                        ? $t('batteryadmin.zendure.maxOutputAc')
+                                        : $t('batteryadmin.ZendureMaxOutput')
+                                "
                                 v-model="batteryConfigList.zendure.max_output"
                                 type="number"
                                 :min="batteryConfigList.zendure.connection_type == 2 ? '0' : '100'"

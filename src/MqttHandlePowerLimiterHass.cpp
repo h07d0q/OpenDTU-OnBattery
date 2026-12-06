@@ -74,6 +74,7 @@ void MqttHandlePowerLimiterHassClass::publishConfig()
         publishSwitch("AC Battery Throttle Solar At Full", "mdi:solar-power", "config", "ac_battery/throttle_solar_at_full", "ac_battery/throttle_solar_at_full");
         publishNumber("AC Battery Settling Time", "mdi:timer-outline", "config", "ac_battery/settling_ms", "ac_battery/settling_ms", "ms", 1500, 30000, 100);
         publishNumber("AC Battery Min Power", "mdi:lightning-bolt-outline", "config", "ac_battery/min_power", "ac_battery/min_power", "W", 0, 500, 5);
+        publishSwitch("AC Battery Ignore Hysteresis", "mdi:sine-wave", "config", "ac_battery/ignore_hysteresis", "ac_battery/ignore_hysteresis");
         publishSensor("AC Battery Target Power", "mdi:battery-charging-outline", "ac_battery/target", "power", "measurement", "W");
     }
 

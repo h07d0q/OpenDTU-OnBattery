@@ -200,6 +200,7 @@ struct POWERLIMITER_CONFIG_T {
     bool AcBatteryThrottleSolarAtFull;
     uint16_t AcBatterySettlingMs;
     uint16_t AcBatteryMinPower;
+    bool AcBatteryIgnoreHysteresis;
     PowerLimiterInverterConfig Inverters[INV_MAX_COUNT];
 };
 using PowerLimiterConfig = struct POWERLIMITER_CONFIG_T;

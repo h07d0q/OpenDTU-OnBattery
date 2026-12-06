@@ -19,6 +19,7 @@ export interface PowerLimiterMetaData {
     power_meter_enabled: boolean;
     battery_enabled: boolean;
     ac_battery_supported: boolean;
+    ac_battery_name?: string;
     charge_controller_enabled: boolean;
     inverters: PowerLimiterInverterInfo[];
 }
@@ -61,5 +62,6 @@ export interface PowerLimiterConfig {
     ac_battery_throttle_solar_at_full: boolean;
     ac_battery_settling_ms: number;
     ac_battery_min_power: number;
+    ac_battery_ignore_hysteresis: boolean;
     inverters: PowerLimiterInverterConfig[];
 }

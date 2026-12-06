@@ -1210,15 +1210,21 @@ void PowerLimiterClass::updateAcCoupledBattery()
 
     float meterWatts = PowerMeter.getPowerTotal();
     int16_t targetConsumption = config.PowerLimiter.TargetPowerConsumption;
-    uint16_t hysteresis = std::max<uint16_t>(config.PowerLimiter.TargetPowerConsumptionHysteresis, 20U);
 
     float error = meterWatts - static_cast<float>(targetConsumption);
-    if (std::abs(error) <= static_cast<float>(hysteresis)) {
+    if (!config.PowerLimiter.AcBatteryIgnoreHysteresis) {
+        if (std::fabs(error) < static_cast<float>(config.PowerLimiter.TargetPowerConsumptionHysteresis)) {
+            return;
+        }
+    }
+
+    long roundedError = std::lround(error);
+    if (roundedError == 0) {
         return;
     }
 
     int16_t currentBatAc = Battery.getAcPowerActual();
-    int32_t desired32 = static_cast<int32_t>(currentBatAc) + std::lround(error);
+    int32_t desired32 = static_cast<int32_t>(currentBatAc) + roundedError;
 
     int32_t maxDischarge = static_cast<int32_t>(std::min<uint16_t>(config.Battery.Zendure.MaxOutput, INT16_MAX));
     int32_t maxCharge = static_cast<int32_t>(std::min<uint16_t>(config.Battery.Zendure.MaxCharge, INT16_MAX));
@@ -1245,13 +1251,6 @@ void PowerLimiterClass::updateAcCoupledBattery()
 
     if (_acLastTarget.has_value() && *_acLastTarget == desired) {
         return;
-    }
-
-    if (desired != 0 && _acLastTarget.has_value() && *_acLastTarget != 0 && ((desired > 0) == (*_acLastTarget > 0))) {
-        int32_t minStep = std::max<int32_t>(static_cast<int32_t>(hysteresis) / 2, 10);
-        if (std::abs(desired - *_acLastTarget) < minStep) {
-            return;
-        }
     }
 
     bool isModeFlip = _acLastTarget.has_value() && ((*_acLastTarget > 0 && desired < 0) || (*_acLastTarget < 0 && desired > 0));

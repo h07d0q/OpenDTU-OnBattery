@@ -38,11 +38,12 @@ private:
         AcBatteryDischargeEnabled,
         AcBatteryThrottleSolarAtFull,
         AcBatterySettlingMs,
-        AcBatteryMinPower
+        AcBatteryMinPower,
+        AcBatteryIgnoreHysteresis
     };
 
     static constexpr frozen::string _cmdtopic = "powerlimiter/cmd/";
-    static constexpr frozen::map<frozen::string, MqttPowerLimiterCommand, 16> _subscriptions = {
+    static constexpr frozen::map<frozen::string, MqttPowerLimiterCommand, 17> _subscriptions = {
         { "threshold/soc/start",                            MqttPowerLimiterCommand::BatterySoCStartThreshold },
         { "threshold/soc/stop",                             MqttPowerLimiterCommand::BatterySoCStopThreshold },
         { "threshold/soc/full_solar_passthrough",           MqttPowerLimiterCommand::FullSolarPassthroughSoC },
@@ -59,6 +60,7 @@ private:
         { "ac_battery/throttle_solar_at_full",              MqttPowerLimiterCommand::AcBatteryThrottleSolarAtFull },
         { "ac_battery/settling_ms",                         MqttPowerLimiterCommand::AcBatterySettlingMs },
         { "ac_battery/min_power",                           MqttPowerLimiterCommand::AcBatteryMinPower },
+        { "ac_battery/ignore_hysteresis",                   MqttPowerLimiterCommand::AcBatteryIgnoreHysteresis },
     };
 
     void onMqttCmd(MqttPowerLimiterCommand command, const espMqttClientTypes::MessageProperties& properties, const char* topic, const uint8_t* payload, size_t len);

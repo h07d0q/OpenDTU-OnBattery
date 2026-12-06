@@ -243,6 +243,7 @@ void ConfigurationClass::serializePowerLimiterConfig(PowerLimiterConfig const& s
     target["ac_battery_throttle_solar_at_full"] = source.AcBatteryThrottleSolarAtFull;
     target["ac_battery_settling_ms"] = source.AcBatterySettlingMs;
     target["ac_battery_min_power"] = source.AcBatteryMinPower;
+    target["ac_battery_ignore_hysteresis"] = source.AcBatteryIgnoreHysteresis;
 
     JsonArray inverters = target["inverters"].to<JsonArray>();
     for (size_t i = 0; i < INV_MAX_COUNT; ++i) {
@@ -720,6 +721,7 @@ void ConfigurationClass::deserializePowerLimiterConfig(JsonObject const& source,
     target.AcBatteryThrottleSolarAtFull = source["ac_battery_throttle_solar_at_full"] | POWERLIMITER_AC_BATTERY_THROTTLE_SOLAR_AT_FULL;
     target.AcBatterySettlingMs = source["ac_battery_settling_ms"] | POWERLIMITER_AC_BATTERY_SETTLING_MS;
     target.AcBatteryMinPower = source["ac_battery_min_power"] | POWERLIMITER_AC_BATTERY_MIN_POWER;
+    target.AcBatteryIgnoreHysteresis = source["ac_battery_ignore_hysteresis"] | POWERLIMITER_AC_BATTERY_IGNORE_HYSTERESIS;
 
     JsonArray inverters = source["inverters"].as<JsonArray>();
     for (size_t i = 0; i < INV_MAX_COUNT; ++i) {

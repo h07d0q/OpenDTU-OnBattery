@@ -56,6 +56,15 @@
                         type="checkbox"
                         wide
                     />
+
+                    <InputElement
+                        v-if="hasAcBattery"
+                        :label="$t('powerlimiteradmin.GovernAcBattery', { name: acBatteryName })"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryEnabledHint')"
+                        v-model="powerLimiterConfigList.ac_battery_enabled"
+                        type="checkbox"
+                        wide
+                    />
                 </template>
 
                 <template v-if="isEnabled">
@@ -424,60 +433,58 @@
                 </CardElement>
 
                 <CardElement
-                    :text="$t('powerlimiteradmin.AcBatterySettings')"
+                    :text="$t('powerlimiteradmin.AcBatteryCardTitle', { name: acBatteryName })"
                     textVariant="text-bg-primary"
                     add-space
-                    v-if="hasAcBattery"
+                    v-if="hasAcBattery && powerLimiterConfigList.ac_battery_enabled"
                 >
                     <InputElement
-                        :label="$t('powerlimiteradmin.AcBatteryEnabled')"
-                        :tooltip="$t('powerlimiteradmin.AcBatteryEnabledHint')"
-                        v-model="powerLimiterConfigList.ac_battery_enabled"
+                        :label="$t('powerlimiteradmin.AcBatteryDischargeEnabled')"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryDischargeEnabledHint')"
+                        v-model="powerLimiterConfigList.ac_battery_discharge_enabled"
                         type="checkbox"
                         wide
                     />
 
-                    <template v-if="powerLimiterConfigList.ac_battery_enabled">
-                        <InputElement
-                            :label="$t('powerlimiteradmin.AcBatteryDischargeEnabled')"
-                            :tooltip="$t('powerlimiteradmin.AcBatteryDischargeEnabledHint')"
-                            v-model="powerLimiterConfigList.ac_battery_discharge_enabled"
-                            type="checkbox"
-                            wide
-                        />
+                    <InputElement
+                        :label="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFull')"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFullHint')"
+                        v-model="powerLimiterConfigList.ac_battery_throttle_solar_at_full"
+                        type="checkbox"
+                        wide
+                    />
 
-                        <InputElement
-                            :label="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFull')"
-                            :tooltip="$t('powerlimiteradmin.AcBatteryThrottleSolarAtFullHint')"
-                            v-model="powerLimiterConfigList.ac_battery_throttle_solar_at_full"
-                            type="checkbox"
-                            wide
-                        />
+                    <InputElement
+                        :label="$t('powerlimiteradmin.AcBatteryIgnoreHysteresis')"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryIgnoreHysteresisHint')"
+                        v-model="powerLimiterConfigList.ac_battery_ignore_hysteresis"
+                        type="checkbox"
+                        wide
+                    />
 
-                        <InputElement
-                            :label="$t('powerlimiteradmin.AcBatterySettlingMs')"
-                            :tooltip="$t('powerlimiteradmin.AcBatterySettlingMsHint')"
-                            v-model="powerLimiterConfigList.ac_battery_settling_ms"
-                            min="1500"
-                            max="30000"
-                            step="100"
-                            postfix="ms"
-                            type="number"
-                            wide
-                        />
+                    <InputElement
+                        :label="$t('powerlimiteradmin.AcBatterySettlingMs')"
+                        :tooltip="$t('powerlimiteradmin.AcBatterySettlingMsHint')"
+                        v-model="powerLimiterConfigList.ac_battery_settling_ms"
+                        min="1500"
+                        max="30000"
+                        step="100"
+                        postfix="ms"
+                        type="number"
+                        wide
+                    />
 
-                        <InputElement
-                            :label="$t('powerlimiteradmin.AcBatteryMinPower')"
-                            :tooltip="$t('powerlimiteradmin.AcBatteryMinPowerHint')"
-                            v-model="powerLimiterConfigList.ac_battery_min_power"
-                            min="0"
-                            max="500"
-                            step="5"
-                            postfix="W"
-                            type="number"
-                            wide
-                        />
-                    </template>
+                    <InputElement
+                        :label="$t('powerlimiteradmin.AcBatteryMinPower')"
+                        :tooltip="$t('powerlimiteradmin.AcBatteryMinPowerHint')"
+                        v-model="powerLimiterConfigList.ac_battery_min_power"
+                        min="0"
+                        max="500"
+                        step="5"
+                        postfix="W"
+                        type="number"
+                        wide
+                    />
                 </CardElement>
             </template>
 
@@ -559,10 +566,13 @@ export default defineComponent({
         },
         isEnabled(): boolean {
             const cfg = this.powerLimiterConfigList;
-            return cfg.enabled && (this.governedInverters.length > 0 || this.hasAcBattery);
+            return cfg.enabled && (this.governedInverters.length > 0 || (this.hasAcBattery && cfg.ac_battery_enabled));
         },
         hasAcBattery(): boolean {
             return this.powerLimiterMetaData.ac_battery_supported === true;
+        },
+        acBatteryName(): string {
+            return this.powerLimiterMetaData.ac_battery_name || this.$t('powerlimiteradmin.AcBatteryDefaultName');
         },
         isSolarPassthroughEnabled(): boolean {
             return (

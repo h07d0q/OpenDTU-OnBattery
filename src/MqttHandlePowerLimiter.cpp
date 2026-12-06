@@ -104,6 +104,7 @@ void MqttHandlePowerLimiterClass::loop()
         MqttSettings.publish("powerlimiter/status/ac_battery/throttle_solar_at_full", String(config.PowerLimiter.AcBatteryThrottleSolarAtFull ? 1 : 0));
         MqttSettings.publish("powerlimiter/status/ac_battery/settling_ms", String(config.PowerLimiter.AcBatterySettlingMs));
         MqttSettings.publish("powerlimiter/status/ac_battery/min_power", String(config.PowerLimiter.AcBatteryMinPower));
+        MqttSettings.publish("powerlimiter/status/ac_battery/ignore_hysteresis", String(config.PowerLimiter.AcBatteryIgnoreHysteresis ? 1 : 0));
         MqttSettings.publish("powerlimiter/status/ac_battery/target", String(PowerLimiter.getAcBatteryTarget().value_or(0)));
     }
 
@@ -252,6 +253,13 @@ void MqttHandlePowerLimiterClass::onMqttCmd(MqttPowerLimiterCommand command, con
             if (config.PowerLimiter.AcBatteryMinPower == minVal) { return; }
             DTU_LOGI("Setting AC battery min power to: %u W", minVal);
             config.PowerLimiter.AcBatteryMinPower = minVal;
+            break;
+        }
+        case MqttPowerLimiterCommand::AcBatteryIgnoreHysteresis: {
+            bool bVal = (intValue != 0);
+            if (config.PowerLimiter.AcBatteryIgnoreHysteresis == bVal) { return; }
+            DTU_LOGI("Setting AC battery ignore hysteresis to: %d", bVal ? 1 : 0);
+            config.PowerLimiter.AcBatteryIgnoreHysteresis = bVal;
             break;
         }
     }

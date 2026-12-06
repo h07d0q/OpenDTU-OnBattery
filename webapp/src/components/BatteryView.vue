@@ -33,66 +33,40 @@
                                 <DataAgeDisplay :data-age-ms="batteryData.data_age * 1000" />
                             </div>
                         </div>
+                        <div class="btn-toolbar p-2" role="toolbar">
+                            <div class="btn-group me-2" role="group" v-if="hasBatteryInfoSections">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-info"
+                                    @click="onShowBatteryInfo"
+                                    v-tooltip
+                                    :title="$t('battery.ShowBatteryInfo')"
+                                >
+                                    <BIconCpu style="font-size: 24px" />
+                                </button>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-secondary"
+                                    @click="onShowBatterySettings"
+                                    v-tooltip
+                                    :title="$t('battery.ShowBatterySettings')"
+                                >
+                                    <BIconSliders style="font-size: 24px" />
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card-body">
                         <div class="row flex-row flex-wrap align-items-start g-3">
                             <div
-                                v-for="(values, section) in batteryData.values"
-                                v-bind:key="section"
+                                v-for="(values, section) in mainBatterySections"
+                                :key="section"
                                 class="col order-0"
                             >
-                                <div class="card card-table" :class="{ 'border-info': true }">
-                                    <div class="card-header text-bg-info">
-                                        <template v-if="section.toString().startsWith('_')">
-                                            {{ section.toString().substring(1) }}
-                                        </template>
-                                        <template v-else>
-                                            {{ $t('battery.' + section) }}
-                                        </template>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="table-responsive">
-                                            <table class="table table-striped table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope="col">{{ $t('battery.Property') }}</th>
-                                                        <th class="value" scope="col">
-                                                            {{ $t('battery.Value') }}
-                                                        </th>
-                                                        <th scope="col">{{ $t('battery.Unit') }}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr v-for="(prop, key) in values" v-bind:key="key">
-                                                        <th scope="row">{{ $t('battery.' + key) }}</th>
-                                                        <td class="value">
-                                                            <template v-if="isStringValue(prop) && prop.translate">
-                                                                {{ $t('battery.' + prop.value) }}
-                                                            </template>
-                                                            <template v-else-if="isStringValue(prop)">
-                                                                {{ prop.value }}
-                                                            </template>
-                                                            <template v-else>
-                                                                {{
-                                                                    $n(prop.v, 'decimal', {
-                                                                        minimumFractionDigits: prop.d,
-                                                                        maximumFractionDigits: prop.d,
-                                                                    })
-                                                                }}
-                                                            </template>
-                                                        </td>
-                                                        <td>
-                                                            <template v-if="!isStringValue(prop)">
-                                                                {{ prop.u }}
-                                                            </template>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
+                                <BatterySectionCard :section="String(section)" :values="values" />
                             </div>
                             <div class="col order-1" v-show="batteryData.showIssues">
                                 <div class="card card-table">
@@ -150,19 +124,58 @@
             </div>
         </div>
     </div>
+
+    <ModalDialog modalId="batteryInfoView" :title="$t('battery.BatteryInfo')">
+        <div class="row flex-row flex-wrap align-items-start g-3">
+            <div v-for="(values, section) in infoBatterySections" :key="section" class="col">
+                <BatterySectionCard :section="String(section)" :values="values" />
+            </div>
+        </div>
+    </ModalDialog>
+
+    <ModalDialog modalId="batterySettingsView" :title="$t('battery.CurrentSettings')">
+        <BatterySectionCard
+            v-if="settingsBatteryValues"
+            section="settings"
+            :values="settingsBatteryValues"
+        />
+        <BootstrapAlert v-else :show="true" variant="info">
+            {{ $t('battery.NoSettingsValues') }}
+        </BootstrapAlert>
+
+        <template #footer>
+            <button type="button" class="btn btn-primary" @click="openBatterySettingsAdmin">
+                <BIconGear />&nbsp;{{ $t('battery.OpenSettings') }}
+            </button>
+        </template>
+    </ModalDialog>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
+import * as bootstrap from 'bootstrap';
 import type { Battery } from '@/types/BatteryDataStatus';
-import { isStringValue } from '@/types/StringValue';
+import type { ValueObject } from '@/types/LiveDataStatus';
+import type { StringValue } from '@/types/StringValue';
 import { handleResponse, authHeader, authUrl } from '@/utils/authentication';
+import BatterySectionCard from '@/components/BatterySectionCard.vue';
+import BootstrapAlert from '@/components/BootstrapAlert.vue';
 import DataAgeDisplay from '@/components/DataAgeDisplay.vue';
+import ModalDialog from '@/components/ModalDialog.vue';
 import WebSocketService from '@/utils/websocketService';
+import { BIconCpu, BIconGear, BIconSliders } from 'bootstrap-icons-vue';
+
+type SectionMap = Record<string, Record<string, ValueObject | StringValue>>;
 
 export default defineComponent({
     components: {
+        BatterySectionCard,
+        BootstrapAlert,
         DataAgeDisplay,
+        ModalDialog,
+        BIconCpu,
+        BIconGear,
+        BIconSliders,
     },
     data() {
         return {
@@ -172,6 +185,9 @@ export default defineComponent({
             dataLoading: true,
             batteryData: {} as Battery,
             isFirstFetchAfterConnect: true,
+
+            batteryInfoView: {} as bootstrap.Modal,
+            batterySettingsView: {} as bootstrap.Modal,
 
             alertMessageLimit: '',
             alertTypeLimit: 'info',
@@ -184,12 +200,28 @@ export default defineComponent({
         this.initSocket();
         this.initDataAgeing();
     },
+    mounted() {
+        this.batteryInfoView = new bootstrap.Modal('#batteryInfoView');
+        this.batterySettingsView = new bootstrap.Modal('#batterySettingsView');
+    },
     unmounted() {
         this.socket?.close();
         clearInterval(this.dataAgeInterval);
     },
     methods: {
-        isStringValue,
+        isInfoSectionKey(key: string): boolean {
+            return key === 'panels' || key === 'cells' || key === 'modules' || key.startsWith('_');
+        },
+        onShowBatteryInfo() {
+            this.batteryInfoView.show();
+        },
+        onShowBatterySettings() {
+            this.batterySettingsView.show();
+        },
+        openBatterySettingsAdmin() {
+            this.batterySettingsView.hide();
+            this.$router.push('/settings/battery');
+        },
         getInitialData() {
             console.log('Get initalData for Battery');
             this.dataLoading = true;
@@ -242,6 +274,40 @@ export default defineComponent({
         maxIssueValue() {
             return 'issues' in this.batteryData ? Math.max(...Object.values(this.batteryData.issues)) : 0;
         },
+        allSections(): SectionMap {
+            return (this.batteryData?.values as unknown as SectionMap) || {};
+        },
+        mainBatterySections(): SectionMap {
+            const result: SectionMap = {};
+            for (const [key, val] of Object.entries(this.allSections)) {
+                if (key !== 'settings' && !this.isInfoSectionKey(key)) {
+                    result[key] = val;
+                }
+            }
+            return result;
+        },
+        infoBatterySections(): SectionMap {
+            const result: SectionMap = {};
+            for (const [key, val] of Object.entries(this.allSections)) {
+                if (this.isInfoSectionKey(key)) {
+                    result[key] = val;
+                }
+            }
+            return result;
+        },
+        hasBatteryInfoSections(): boolean {
+            return Object.keys(this.infoBatterySections).length > 0;
+        },
+        settingsBatteryValues(): Record<string, ValueObject | StringValue> | null {
+            return this.allSections.settings || null;
+        },
     },
 });
 </script>
+
+<style scoped>
+.btn-group {
+    border-radius: var(--bs-border-radius);
+    margin-top: 0.25rem;
+}
+</style>
