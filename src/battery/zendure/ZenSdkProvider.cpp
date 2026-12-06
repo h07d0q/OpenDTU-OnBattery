@@ -222,13 +222,20 @@ bool ZenSdkProvider::pollReport()
         return false;
     }
 
-    JsonDocument json;
-    DeserializationError err = deserializeJson(json, http.getStream());
+    String payload = http.getString();
     http.end();
     _wifiClient.stop();
 
+    if (payload.isEmpty()) {
+        DTU_LOGW("zenSDK GET %s returned empty body", ZENDURE_ZENSDK_REPORT_PATH);
+        return false;
+    }
+
+    JsonDocument json;
+    DeserializationError err = deserializeJson(json, payload);
+
     if (err || json.overflowed()) {
-        DTU_LOGE("Failed to parse zenSDK report JSON: %s", err ? err.c_str() : "overflow");
+        DTU_LOGE("Failed to parse zenSDK report JSON (%u bytes): %s", payload.length(), err ? err.c_str() : "overflow");
         return false;
     }
 
@@ -246,8 +253,10 @@ bool ZenSdkProvider::pollReport()
         _stats->setSerial(*sn);
     }
 
-    std::optional<JsonObjectConst> props = Utils::getJsonElement<JsonObjectConst>(obj, ZENDURE_REPORT_PROPERTIES, 2);
-    if (!props.has_value()) {
+    std::optional<JsonObjectConst> props = std::nullopt;
+    if (obj[ZENDURE_REPORT_PROPERTIES].is<JsonObjectConst>()) {
+        props = obj[ZENDURE_REPORT_PROPERTIES].as<JsonObjectConst>();
+    } else {
         props = obj;
     }
 
@@ -260,6 +269,12 @@ bool ZenSdkProvider::pollReport()
         uint16_t totalIn = solarIn + gridIn;
         if ((*props)[ZENDURE_REPORT_SOLAR_INPUT_POWER].is<uint16_t>() || (*props)[ZENDURE_REPORT_GRID_INPUT_POWER].is<uint16_t>()) {
             _stats->setInputPower(totalIn);
+            if (totalIn > 0) {
+                auto chgPwr = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_CHARGE_POWER);
+                if (chgPwr.has_value()) {
+                    _stats->setChargePower(*chgPwr);
+                }
+            }
         }
 
         auto gridInVal = Utils::getJsonElement<uint16_t>(*props, ZENDURE_REPORT_GRID_INPUT_POWER);
@@ -289,7 +304,10 @@ bool ZenSdkProvider::pollReport()
         }
     }
 
-    auto packData = Utils::getJsonElement<JsonArrayConst>(obj, ZENDURE_REPORT_PACK_DATA, 2);
+    std::optional<JsonArrayConst> packData = std::nullopt;
+    if (obj[ZENDURE_REPORT_PACK_DATA].is<JsonArrayConst>()) {
+        packData = obj[ZENDURE_REPORT_PACK_DATA].as<JsonArrayConst>();
+    }
     if (packData.has_value()) {
         if (_stats->_num_batteries == 0 && packData->size() > 0) {
             _stats->_num_batteries = std::min<uint8_t>(packData->size(), ZENDURE_MAX_PACKS);

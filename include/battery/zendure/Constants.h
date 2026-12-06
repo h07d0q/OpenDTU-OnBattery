@@ -23,7 +23,7 @@ namespace Batteries::Zendure {
 
 #define ZENDURE_ZENSDK_REPORT_PATH        "/properties/report"
 #define ZENDURE_ZENSDK_WRITE_PATH         "/properties/write"
-#define ZENDURE_ZENSDK_HTTP_TIMEOUT_MS    1500U
+#define ZENDURE_ZENSDK_HTTP_TIMEOUT_MS    2500U
 #define ZENDURE_ZENSDK_AC_MODE_STANDBY    0U
 #define ZENDURE_ZENSDK_AC_MODE_CHARGE     1U
 #define ZENDURE_ZENSDK_AC_MODE_DISCHARGE  2U
