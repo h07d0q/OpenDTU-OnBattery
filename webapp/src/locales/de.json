@@ -118,7 +118,13 @@
         "ConfirmClearCurve": "Gesamten 5-Sekunden-Leistungsverlauf wirklich löschen?",
         "ConfirmClearDaily": "Alle gespeicherten Tagesenergien wirklich löschen?",
         "ConfirmClearAll": "Alle gespeicherten Kurven- und Tagesdaten wirklich unwiderruflich löschen?",
-        "DeleteSuccess": "Historische Daten gelöscht."
+        "DeleteSuccess": "Historische Daten gelöscht.",
+        "MeterImport": "Zählerstand Bezug (1.8.0)",
+        "MeterExport": "Zählerstand Einspeisung (2.8.0)",
+        "MeterImportShort": "Zählerstand Bezug",
+        "MeterExportShort": "Zählerstand Einspeisung",
+        "EndOfDay": "Tagesende {date}",
+        "ResetZoom": "Zoom zurücksetzen"
     },
     "apiresponse": {
         "1001": "Einstellungen gespeichert!",
@@ -536,7 +542,9 @@
         "BatteryDischargeToday": "Entladen heute",
         "HomePower": "Leistung / Netz",
         "GridChargerPower": "Netzladegerät AC Leistung",
-        "Consumption": "Gesamtverbrauch"
+        "Consumption": "Gesamtverbrauch",
+        "MeterImport": "Zähler Bezug (1.8.0)",
+        "MeterExport": "Zähler Einspeisung (2.8.0)"
     },
     "inverterchannelproperty": {
         "Power": "Leistung",
@@ -768,7 +776,11 @@
         "testHttpSmlHeader": "Konfiguration testen",
         "testHttpSmlRequest": "HTTP(S)-Anfrage senden und Antwort verarbeiten",
         "HTTP_SML": "HTTP(S) + SML - Konfiguration",
-        "UDP_VICTRON": "Victron VM-3P75CT (Modbus UDP) - Konfiguration"
+        "UDP_VICTRON": "Victron VM-3P75CT (Modbus UDP) - Konfiguration",
+        "energyImportHeader": "Optional: Zählerstand Bezug (1.8.0 / Import)",
+        "energyExportHeader": "Optional: Zählerstand Einspeisung (2.8.0 / Export)",
+        "energyJsonPathDescription": "JSON-Pfad zum Zählerstand (z.B. 'StatusSNS/SML/Total_in' bei Tasmota Status 10 oder 'SML/Total_in' bei MQTT).",
+        "energyOptionalHint": "Leer lassen, falls kein Zählerstand über MQTT gelesen werden soll."
     },
     "httprequestsettings": {
         "url": "URL",

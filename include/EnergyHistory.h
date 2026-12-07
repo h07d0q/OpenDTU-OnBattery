@@ -29,14 +29,16 @@ public:
     };
 
     struct DailyRecord {
-        uint32_t date; // YYYYMMDD in local timezone
-        float pvWh;
-        float gridImportWh;
-        float gridExportWh;
-        float batChargeWh;
-        float batDischargeWh;
-        float loadWh;
-        uint32_t sampleSec;
+        uint32_t date = 0; // YYYYMMDD in local timezone
+        float pvWh = 0.0f;
+        float gridImportWh = 0.0f;
+        float gridExportWh = 0.0f;
+        float batChargeWh = 0.0f;
+        float batDischargeWh = 0.0f;
+        float loadWh = 0.0f;
+        uint32_t sampleSec = 0;
+        float meterImportKwh = -1.0f;
+        float meterExportKwh = -1.0f;
     };
 
     void init(Scheduler& scheduler);

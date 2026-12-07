@@ -110,6 +110,82 @@
                             wide
                         />
                     </CardElement>
+
+                    <CardElement
+                        v-if="powerMeterConfigList.mqtt.import"
+                        :text="$t('powermeteradmin.energyImportHeader')"
+                        textVariant="text-bg-primary"
+                        add-space
+                    >
+                        <InputElement
+                            :label="$t('powermeteradmin.MqttTopic')"
+                            v-model="powerMeterConfigList.mqtt.import.topic"
+                            type="text"
+                            maxlength="256"
+                            :tooltip="$t('powermeteradmin.energyOptionalHint')"
+                            wide
+                        />
+
+                        <InputElement
+                            :label="$t('powermeteradmin.mqttJsonPath')"
+                            v-model="powerMeterConfigList.mqtt.import.json_path"
+                            type="text"
+                            maxlength="256"
+                            :tooltip="$t('powermeteradmin.energyJsonPathDescription')"
+                            wide
+                        />
+
+                        <div class="row mb-3">
+                            <label for="mqtt_import_unit" class="col-sm-4 col-form-label">
+                                {{ $t('powermeteradmin.valueUnit') }}
+                            </label>
+                            <div class="col-sm-8">
+                                <select id="mqtt_import_unit" class="form-select" v-model="powerMeterConfigList.mqtt.import.unit">
+                                    <option v-for="u in energyUnitTypeList" :key="u.key" :value="u.key">
+                                        {{ u.value }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </CardElement>
+
+                    <CardElement
+                        v-if="powerMeterConfigList.mqtt.export"
+                        :text="$t('powermeteradmin.energyExportHeader')"
+                        textVariant="text-bg-primary"
+                        add-space
+                    >
+                        <InputElement
+                            :label="$t('powermeteradmin.MqttTopic')"
+                            v-model="powerMeterConfigList.mqtt.export.topic"
+                            type="text"
+                            maxlength="256"
+                            :tooltip="$t('powermeteradmin.energyOptionalHint')"
+                            wide
+                        />
+
+                        <InputElement
+                            :label="$t('powermeteradmin.mqttJsonPath')"
+                            v-model="powerMeterConfigList.mqtt.export.json_path"
+                            type="text"
+                            maxlength="256"
+                            :tooltip="$t('powermeteradmin.energyJsonPathDescription')"
+                            wide
+                        />
+
+                        <div class="row mb-3">
+                            <label for="mqtt_export_unit" class="col-sm-4 col-form-label">
+                                {{ $t('powermeteradmin.valueUnit') }}
+                            </label>
+                            <div class="col-sm-8">
+                                <select id="mqtt_export_unit" class="form-select" v-model="powerMeterConfigList.mqtt.export.unit">
+                                    <option v-for="u in energyUnitTypeList" :key="u.key" :value="u.key">
+                                        {{ u.value }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </CardElement>
                 </template>
 
                 <CardElement
@@ -216,6 +292,82 @@
                                 type="checkbox"
                                 wide
                             />
+                        </template>
+                    </CardElement>
+
+                    <CardElement
+                        v-if="powerMeterConfigList.http_json.import"
+                        :text="$t('powermeteradmin.energyImportHeader')"
+                        textVariant="text-bg-primary"
+                        add-space
+                    >
+                        <InputElement
+                            :label="$t('powermeteradmin.httpEnabled')"
+                            v-model="powerMeterConfigList.http_json.import.enabled"
+                            type="checkbox"
+                            wide
+                        />
+
+                        <template v-if="powerMeterConfigList.http_json.import.enabled">
+                            <InputElement
+                                :label="$t('powermeteradmin.valueJsonPath')"
+                                v-model="powerMeterConfigList.http_json.import.json_path"
+                                type="text"
+                                maxlength="256"
+                                :tooltip="$t('powermeteradmin.energyJsonPathDescription')"
+                                wide
+                            />
+
+                            <div class="row mb-3">
+                                <label for="http_import_unit" class="col-sm-4 col-form-label">
+                                    {{ $t('powermeteradmin.valueUnit') }}
+                                </label>
+                                <div class="col-sm-8">
+                                    <select id="http_import_unit" class="form-select" v-model="powerMeterConfigList.http_json.import.unit">
+                                        <option v-for="u in energyUnitTypeList" :key="u.key" :value="u.key">
+                                            {{ u.value }}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </template>
+                    </CardElement>
+
+                    <CardElement
+                        v-if="powerMeterConfigList.http_json.export"
+                        :text="$t('powermeteradmin.energyExportHeader')"
+                        textVariant="text-bg-primary"
+                        add-space
+                    >
+                        <InputElement
+                            :label="$t('powermeteradmin.httpEnabled')"
+                            v-model="powerMeterConfigList.http_json.export.enabled"
+                            type="checkbox"
+                            wide
+                        />
+
+                        <template v-if="powerMeterConfigList.http_json.export.enabled">
+                            <InputElement
+                                :label="$t('powermeteradmin.valueJsonPath')"
+                                v-model="powerMeterConfigList.http_json.export.json_path"
+                                type="text"
+                                maxlength="256"
+                                :tooltip="$t('powermeteradmin.energyJsonPathDescription')"
+                                wide
+                            />
+
+                            <div class="row mb-3">
+                                <label for="http_export_unit" class="col-sm-4 col-form-label">
+                                    {{ $t('powermeteradmin.valueUnit') }}
+                                </label>
+                                <div class="col-sm-8">
+                                    <select id="http_export_unit" class="form-select" v-model="powerMeterConfigList.http_json.export.unit">
+                                        <option v-for="u in energyUnitTypeList" :key="u.key" :value="u.key">
+                                            {{ u.value }}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
                         </template>
                     </CardElement>
 
@@ -344,6 +496,10 @@ export default defineComponent({
                 { key: 0, value: 'W' },
                 { key: 2, value: 'kW' },
             ],
+            energyUnitTypeList: [
+                { key: 0, value: 'kWh' },
+                { key: 1, value: 'Wh' },
+            ],
             alertMessage: '',
             alertType: 'info',
             showAlert: false,
@@ -378,6 +534,12 @@ export default defineComponent({
             fetch('/api/powermeter/config', { headers: authHeader() })
                 .then((response) => handleResponse(response, this.$emitter, this.$router))
                 .then((data) => {
+                    data.mqtt ??= { values: [] };
+                    data.mqtt.import ??= { topic: '', json_path: '', unit: 0 };
+                    data.mqtt.export ??= { topic: '', json_path: '', unit: 0 };
+                    data.http_json ??= { polling_interval: 10, individual_requests: false, values: [] };
+                    data.http_json.import ??= { enabled: false, json_path: '', unit: 0 };
+                    data.http_json.export ??= { enabled: false, json_path: '', unit: 0 };
                     this.powerMeterConfigList = data;
                     this.dataLoading = false;
                 });

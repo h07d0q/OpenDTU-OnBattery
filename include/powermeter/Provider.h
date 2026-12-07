@@ -33,6 +33,8 @@ public:
     std::optional<float> getPowerL1() const { return _dataCurrent.get<DataPointLabel::PowerL1>(); }
     std::optional<float> getPowerL2() const { return _dataCurrent.get<DataPointLabel::PowerL2>(); }
     std::optional<float> getPowerL3() const { return _dataCurrent.get<DataPointLabel::PowerL3>(); }
+    std::optional<float> getImport() const { return _dataCurrent.get<DataPointLabel::Import>(); }
+    std::optional<float> getExport() const { return _dataCurrent.get<DataPointLabel::Export>(); }
     uint32_t getLastUpdate() const { return _dataCurrent.getLastUpdate(); }
     void mqttLoop() const;
 

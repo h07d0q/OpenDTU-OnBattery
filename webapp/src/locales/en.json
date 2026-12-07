@@ -119,7 +119,13 @@
         "ConfirmClearCurve": "Really clear all 5-second power curve samples?",
         "ConfirmClearDaily": "Really delete all stored daily energy totals?",
         "ConfirmClearAll": "Really delete all stored power curves and daily energy data?",
-        "DeleteSuccess": "Historical data cleared."
+        "DeleteSuccess": "Historical data cleared.",
+        "MeterImport": "Meter Reading Import (1.8.0)",
+        "MeterExport": "Meter Reading Export (2.8.0)",
+        "MeterImportShort": "Meter Import",
+        "MeterExportShort": "Meter Export",
+        "EndOfDay": "end of {date}",
+        "ResetZoom": "Reset zoom"
     },
     "apiresponse": {
         "1001": "Settings saved!",
@@ -537,7 +543,9 @@
         "BatteryDischargeToday": "Discharged today",
         "HomePower": "Grid Power",
         "GridChargerPower": "Grid Charger AC Power",
-        "Consumption": "Total Consumption"
+        "Consumption": "Total Consumption",
+        "MeterImport": "Meter Import (1.8.0)",
+        "MeterExport": "Meter Export (2.8.0)"
     },
     "inverterchannelproperty": {
         "Power": "Power",
@@ -769,7 +777,11 @@
         "testHttpSmlHeader": "Test Configuration",
         "testHttpSmlRequest": "Send HTTP(S) request and process response",
         "HTTP_SML": "Configuration",
-        "UDP_VICTRON": "Configuration"
+        "UDP_VICTRON": "Configuration",
+        "energyImportHeader": "Optional: Meter Reading Import (1.8.0)",
+        "energyExportHeader": "Optional: Meter Reading Export (2.8.0)",
+        "energyJsonPathDescription": "JSON path to the meter energy reading (e.g., 'StatusSNS/SML/Total_in' for Tasmota Status 10 or 'SML/Total_in' for MQTT).",
+        "energyOptionalHint": "Leave empty if no meter reading should be subscribed via MQTT."
     },
     "httprequestsettings": {
         "url": "URL",

@@ -25,6 +25,9 @@ private:
     void onMessage(MsgProperties const& properties, char const* topic,
             uint8_t const* payload, size_t len,
             uint8_t const phaseIndex, PowerMeterMqttValue const* cfg);
+    void onEnergyMessage(MsgProperties const& properties, char const* topic,
+            uint8_t const* payload, size_t len,
+            DataPointLabel label, PowerMeterMqttEnergyValue const* cfg);
 
     PowerMeterMqttConfig const _cfg;
 

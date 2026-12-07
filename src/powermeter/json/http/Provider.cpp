@@ -193,6 +193,33 @@ Provider::poll_result_t Provider::poll()
                     break;
             }
         }
+
+        // Optional energy counter readings (Import / Export) from primary JSON response
+        if (i == 0) {
+            auto extractEnergy = [&](PowerMeterHttpJsonEnergyValue const& energyCfg, DataPointLabel label, char const* labelName) -> String {
+                if (!energyCfg.Enabled) { return ""; }
+                auto energyRes = Utils::getJsonValueByPath<float>(jsonResponse, energyCfg.JsonPath);
+                if (!energyRes.second.isEmpty()) {
+                    return String(labelName) + ": " + energyRes.second;
+                }
+                float energyVal = energyRes.first;
+                if (energyCfg.EnergyUnit == PowerMeterHttpJsonEnergyValue::Unit::WattHours) {
+                    energyVal /= 1000.0f;
+                }
+                auto scopedLock = _dataCurrent.lock();
+                if (label == DataPointLabel::Import) {
+                    _dataCurrent.add<DataPointLabel::Import>(energyVal);
+                } else {
+                    _dataCurrent.add<DataPointLabel::Export>(energyVal);
+                }
+                return "";
+            };
+
+            String err = extractEnergy(_cfg.Import, DataPointLabel::Import, "Import");
+            if (!err.isEmpty()) { return err; }
+            err = extractEnergy(_cfg.Export, DataPointLabel::Export, "Export");
+            if (!err.isEmpty()) { return err; }
+        }
     }
 
     return _dataCurrent;

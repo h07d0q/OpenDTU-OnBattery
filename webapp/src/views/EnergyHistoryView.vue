@@ -41,13 +41,36 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <select class="form-select form-select-sm" style="width: auto" v-model="selectedMonth">
-                        <option value="all">{{ $t('historypage.AllMonths') }}</option>
-                        <option v-for="m in availableMonths" :key="m" :value="m">{{ m }}</option>
-                    </select>
                     <button type="button" class="btn btn-sm btn-outline-secondary" @click="reloadAll">
                         <BIconArrowClockwise />
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date-specific Meter Readings (1.8.0 / 2.8.0) when available -->
+        <div
+            v-if="showMeterCard"
+            class="card mb-3"
+        >
+            <div class="card-body py-2 d-flex flex-wrap justify-content-around align-items-center gap-3 small">
+                <div v-if="meterImport || hasAnyDailyMeterImport">
+                    <span class="text-muted me-1">
+                        {{ $t('historypage.MeterImport') }}
+                        <span v-if="selectedDateStr !== todayDateStr">({{ $t('historypage.EndOfDay', { date: selectedDateStr }) }})</span>:
+                    </span>
+                    <strong class="text-danger">
+                        {{ displayedMeterImport !== null ? formatKwh(displayedMeterImport) : '—' }}
+                    </strong>
+                </div>
+                <div v-if="meterExport || hasAnyDailyMeterExport">
+                    <span class="text-muted me-1">
+                        {{ $t('historypage.MeterExport') }}
+                        <span v-if="selectedDateStr !== todayDateStr">({{ $t('historypage.EndOfDay', { date: selectedDateStr }) }})</span>:
+                    </span>
+                    <strong class="text-success">
+                        {{ displayedMeterExport !== null ? formatKwh(displayedMeterExport) : '—' }}
+                    </strong>
                 </div>
             </div>
         </div>
@@ -95,22 +118,48 @@
             textVariant="text-bg-primary"
             class="mb-3"
         >
-            <div class="d-flex flex-wrap gap-1 mb-2">
-                <button
-                    v-for="s in seriesConfig"
-                    :key="s.key"
-                    type="button"
-                    class="btn btn-sm py-0 px-2 border"
-                    :class="visible[s.key] ? '' : 'opacity-50'"
-                    :style="{
-                        borderColor: s.color + ' !important',
-                        color: visible[s.key] ? s.color : 'var(--bs-secondary-color)',
-                    }"
-                    @click="visible[s.key] = !visible[s.key]"
-                >
-                    <span class="legend-dot" :style="{ backgroundColor: s.color }"></span>
-                    {{ $t('history.' + s.i18nKey) }}
-                </button>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-1">
+                    <button
+                        v-for="s in seriesConfig"
+                        :key="s.key"
+                        type="button"
+                        class="btn btn-sm py-0 px-2 border"
+                        :class="visible[s.key] ? '' : 'opacity-50'"
+                        :style="{
+                            borderColor: s.color + ' !important',
+                            color: visible[s.key] ? s.color : 'var(--bs-secondary-color)',
+                        }"
+                        @click="visible[s.key] = !visible[s.key]"
+                    >
+                        <span class="legend-dot" :style="{ backgroundColor: s.color }"></span>
+                        {{ $t('history.' + s.i18nKey) }}
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button
+                            v-for="opt in dayZoomOptions"
+                            :key="opt.sec"
+                            type="button"
+                            class="btn py-0 px-2"
+                            :class="curveRangeSec === opt.sec && curveViewEnd === null ? 'btn-primary' : 'btn-outline-secondary'"
+                            @click="selectDayZoom(opt.sec)"
+                        >
+                            {{ opt.label }}
+                        </button>
+                    </div>
+                    <button
+                        v-if="curveRangeSec < 86400 || curveViewEnd !== null"
+                        type="button"
+                        class="btn btn-sm btn-outline-warning py-0 px-2"
+                        @click="resetDayCurveZoom"
+                        :title="$t('historypage.ResetZoom')"
+                    >
+                        {{ dayWindowBadgeLabel }} &times;
+                    </button>
+                </div>
             </div>
 
             <div class="small text-muted mb-1 d-flex flex-wrap gap-2 readout-bar">
@@ -127,20 +176,26 @@
                 <span v-else-if="dayCurve.t.length >= 2">{{ $t('history.HoverHint') }}</span>
             </div>
 
-            <div v-if="dayCurveLoading" class="text-center py-4">
+            <div v-if="dayCurveLoading && dayCurve.t.length === 0" class="text-center py-4">
                 <div class="spinner-border spinner-border-sm" role="status"></div>
             </div>
-            <div v-else-if="dayCurve.t.length < 2" class="text-center text-muted py-4">
+            <div v-else-if="dayCurve.t.length < 2 && curveRangeSec === 86400 && curveViewEnd === null" class="text-center text-muted py-4">
                 {{ $t('historypage.NoCurveForDate') }}
             </div>
             <svg
                 v-else
                 viewBox="0 0 800 220"
                 class="w-100 curve-svg"
+                @mousedown="onCurveMouseDown"
                 @mousemove="onCurveMouseMove"
-                @mouseleave="hoverIdx = null"
-                @touchmove.prevent="onCurveTouchMove"
-                @touchend="hoverIdx = null"
+                @mouseup="onCurveMouseUp"
+                @mouseleave="onCurveMouseLeave"
+                @dblclick="onCurveDoubleClick"
+                @wheel.prevent="onCurveWheel"
+                @touchstart="onCurveTouchStart"
+                @touchmove="onCurveTouchMove"
+                @touchend="onCurveTouchEnd"
+                @touchcancel="onCurveTouchEnd"
             >
                 <g v-for="tick in yTicks" :key="'cy-' + tick.val">
                     <line
@@ -222,23 +277,29 @@
 
         <!-- Daily Bar Chart + Table -->
         <CardElement :text="$t('historypage.DailyOverview')" textVariant="text-bg-primary" class="mb-3">
+            <div class="d-flex justify-content-end mb-2">
+                <select class="form-select form-select-sm" style="width: auto" v-model="selectedMonth">
+                    <option value="all">{{ $t('historypage.AllMonths') }}</option>
+                    <option v-for="m in availableMonths" :key="m" :value="m">{{ m }}</option>
+                </select>
+            </div>
             <div v-if="filteredDays.length === 0" class="text-center text-muted py-4">
                 {{ $t('historypage.NoDailyData') }}
             </div>
             <template v-else>
                 <!-- Grouped Bar Chart (max last 31 days of filter) -->
-                <svg viewBox="0 0 800 180" class="w-100 mb-3 bar-svg">
+                <svg viewBox="0 0 560 220" class="w-100 mb-3 bar-svg">
                     <g v-for="bt in barYTicks" :key="'by-' + bt.val">
                         <line
                             :x1="barPad.left"
                             :y1="bt.y"
-                            :x2="800 - barPad.right"
+                            :x2="560 - barPad.right"
                             :y2="bt.y"
                             stroke="var(--bs-border-color)"
                             stroke-dasharray="2 3"
                             stroke-width="0.8"
                         />
-                        <text :x="barPad.left - 6" :y="bt.y + 3" text-anchor="end" class="axis-label">
+                        <text :x="barPad.left - 6" :y="bt.y + 4" text-anchor="end" class="bar-axis-label">
                             {{ bt.label }}
                         </text>
                     </g>
@@ -254,7 +315,7 @@
                             :x="bar.x - 2"
                             :y="barPad.top"
                             :width="bar.groupW + 4"
-                            :height="180 - barPad.top - barPad.bottom"
+                            :height="220 - barPad.top - barPad.bottom"
                             rx="3"
                             fill="var(--bs-primary)"
                             opacity="0.14"
@@ -267,9 +328,9 @@
                         <text
                             v-if="bi % barLabelStep === 0"
                             :x="bar.x + bar.groupW / 2"
-                            :y="172"
+                            :y="211"
                             text-anchor="middle"
-                            class="axis-label"
+                            class="bar-axis-label"
                         >
                             {{ bar.shortLabel }}
                         </text>
@@ -278,16 +339,22 @@
 
                 <!-- Daily Table -->
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle mb-0">
+                    <table class="table table-sm table-striped table-hover align-middle mb-0 daily-table">
                         <thead>
                             <tr>
                                 <th>{{ $t('historypage.Date') }}</th>
-                                <th class="text-end">{{ $t('historypage.PvEnergy') }}</th>
-                                <th class="text-end">{{ $t('historypage.BatCharged') }}</th>
-                                <th class="text-end">{{ $t('historypage.BatDischarged') }}</th>
-                                <th class="text-end">{{ $t('historypage.GridImport') }}</th>
-                                <th class="text-end">{{ $t('historypage.GridExport') }}</th>
-                                <th class="text-end">{{ $t('historypage.LoadEnergy') }}</th>
+                                <th class="text-end" style="color: #f59e0b">{{ $t('historypage.PvEnergy') }}</th>
+                                <th class="text-end" style="color: #10b981">{{ $t('historypage.BatCharged') }}</th>
+                                <th class="text-end" style="color: #f97316">{{ $t('historypage.BatDischarged') }}</th>
+                                <th class="text-end" style="color: #ef4444">{{ $t('historypage.GridImport') }}</th>
+                                <th class="text-end" style="color: #22c55e">{{ $t('historypage.GridExport') }}</th>
+                                <th class="text-end" style="color: #3b82f6">{{ $t('historypage.LoadEnergy') }}</th>
+                                <th v-if="hasAnyDailyMeterImport" class="text-end" style="color: #ef4444">
+                                    {{ $t('historypage.MeterImportShort') }}
+                                </th>
+                                <th v-if="hasAnyDailyMeterExport" class="text-end" style="color: #22c55e">
+                                    {{ $t('historypage.MeterExportShort') }}
+                                </th>
                                 <th class="text-end">{{ $t('historypage.Autarky') }}</th>
                                 <th v-if="isLogged" class="text-end"></th>
                             </tr>
@@ -310,6 +377,24 @@
                                 <td class="text-end">{{ formatWh(rec.gridImportWh) }}</td>
                                 <td class="text-end">{{ formatWh(rec.gridExportWh) }}</td>
                                 <td class="text-end">{{ formatWh(rec.loadWh) }}</td>
+                                <td v-if="hasAnyDailyMeterImport" class="text-end">
+                                    {{
+                                        rec.isToday && meterImport
+                                            ? formatKwh(meterImport.v)
+                                            : typeof rec.meterImportKwh === 'number'
+                                              ? formatKwh(rec.meterImportKwh)
+                                              : '—'
+                                    }}
+                                </td>
+                                <td v-if="hasAnyDailyMeterExport" class="text-end">
+                                    {{
+                                        rec.isToday && meterExport
+                                            ? formatKwh(meterExport.v)
+                                            : typeof rec.meterExportKwh === 'number'
+                                              ? formatKwh(rec.meterExportKwh)
+                                              : '—'
+                                    }}
+                                </td>
                                 <td class="text-end">{{ computeAutarky(rec) }} %</td>
                                 <td v-if="isLogged" class="text-end" @click.stop>
                                     <button
@@ -332,6 +417,8 @@
                                 <td class="text-end">{{ formatWh(filteredTotals.gridImportWh) }}</td>
                                 <td class="text-end">{{ formatWh(filteredTotals.gridExportWh) }}</td>
                                 <td class="text-end">{{ formatWh(filteredTotals.loadWh) }}</td>
+                                <td v-if="hasAnyDailyMeterImport" class="text-end">—</td>
+                                <td v-if="hasAnyDailyMeterExport" class="text-end">—</td>
                                 <td class="text-end">{{ computeAutarky(filteredTotals) }} %</td>
                                 <td v-if="isLogged"></td>
                             </tr>
@@ -370,6 +457,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import * as bootstrap from 'bootstrap';
+import type { ValueObject } from '@/types/LiveDataStatus';
 import BasePage from '@/components/BasePage.vue';
 import BootstrapAlert from '@/components/BootstrapAlert.vue';
 import CardElement from '@/components/CardElement.vue';
@@ -386,8 +474,13 @@ interface DailyRecord {
     batDischargeWh: number;
     loadWh: number;
     sampleSec: number;
+    meterImportKwh?: number;
+    meterExportKwh?: number;
     isToday?: boolean;
 }
+
+const MIN_DAY_RANGE_SEC = 120;
+const MAX_DAY_RANGE_SEC = 86400;
 
 interface DailyResponse {
     today: DailyRecord;
@@ -468,6 +561,29 @@ export default defineComponent({
                 },
             } as DailyResponse,
             dayCurve: { t: [], pv: [], grid: [], bat: [], load: [], soc: [] } as CurveSeries,
+            curveRangeSec: 86400,
+            curveViewEnd: null as number | null,
+            curveNewestAvailable: 0,
+            dayZoomOptions: [
+                { sec: 86400, label: '24h' },
+                { sec: 21600, label: '6h' },
+                { sec: 3600, label: '1h' },
+                { sec: 900, label: '15m' },
+            ],
+            panActive: false,
+            panStartClientX: 0,
+            panStartDist: 0,
+            panStartViewEnd: 0,
+            panStartRange: 86400,
+            mouseDragging: false,
+            mouseMoved: false,
+            lastTapTime: 0,
+            lastTapX: 0,
+            lastTapY: 0,
+            lastThrottleFetchMs: 0,
+            pendingFetchTimer: 0,
+            meterImport: null as ValueObject | null,
+            meterExport: null as ValueObject | null,
             seriesConfig: [
                 { key: 'pv' as SeriesKey, i18nKey: 'Pv', color: '#f59e0b' },
                 { key: 'load' as SeriesKey, i18nKey: 'Load', color: '#3b82f6' },
@@ -486,7 +602,7 @@ export default defineComponent({
             curveW: 800,
             curveH: 220,
             pad: { left: 48, right: 40, top: 12, bottom: 24 },
-            barPad: { left: 48, right: 12, top: 10, bottom: 26 },
+            barPad: { left: 46, right: 12, top: 14, bottom: 30 },
 
             confirmClearModal: {} as bootstrap.Modal,
             pendingClearScope: 'all' as ClearScope,
@@ -508,6 +624,9 @@ export default defineComponent({
     mounted() {
         this.confirmClearModal = new bootstrap.Modal('#confirmClearModal');
     },
+    unmounted() {
+        clearTimeout(this.pendingFetchTimer);
+    },
     computed: {
         selectedDateInt(): number {
             return dateStrToInt(this.selectedDateStr);
@@ -525,6 +644,39 @@ export default defineComponent({
                 loadWh: 0,
                 sampleSec: 0,
             };
+        },
+        hasAnyDailyMeterImport(): boolean {
+            return this.dailyData.days.some((d) => typeof d.meterImportKwh === 'number');
+        },
+        hasAnyDailyMeterExport(): boolean {
+            return this.dailyData.days.some((d) => typeof d.meterExportKwh === 'number');
+        },
+        showMeterCard(): boolean {
+            return Boolean(
+                this.meterImport || this.meterExport || this.hasAnyDailyMeterImport || this.hasAnyDailyMeterExport
+            );
+        },
+        displayedMeterImport(): number | null {
+            if (this.selectedDateStr === this.todayDateStr) {
+                if (this.meterImport) return this.meterImport.v;
+            }
+            return typeof this.selectedRecord.meterImportKwh === 'number' ? this.selectedRecord.meterImportKwh : null;
+        },
+        displayedMeterExport(): number | null {
+            if (this.selectedDateStr === this.todayDateStr) {
+                if (this.meterExport) return this.meterExport.v;
+            }
+            return typeof this.selectedRecord.meterExportKwh === 'number' ? this.selectedRecord.meterExportKwh : null;
+        },
+        dayWindowBadgeLabel(): string {
+            const zoomTxt =
+                this.curveRangeSec < 3600
+                    ? `${Math.round(this.curveRangeSec / 60)}m`
+                    : `${(this.curveRangeSec / 3600).toFixed(1).replace(/\.0$/, '')}h`;
+            if (this.curveViewEnd === null) {
+                return zoomTxt;
+            }
+            return `${zoomTxt} · ${this.formatClock(this.curveViewEnd, false)}`;
         },
         availableMonths(): string[] {
             const set = new Set<string>();
@@ -640,7 +792,7 @@ export default defineComponent({
         },
         barYTicks(): { val: number; y: number; label: string }[] {
             const max = this.maxBarWh;
-            const plotH = 180 - this.barPad.top - this.barPad.bottom;
+            const plotH = 220 - this.barPad.top - this.barPad.bottom;
             const out: { val: number; y: number; label: string }[] = [];
             for (let i = 0; i <= 3; i++) {
                 const val = (max * i) / 3;
@@ -660,8 +812,8 @@ export default defineComponent({
             const days = this.barDays;
             const n = days.length;
             if (n === 0) return [];
-            const plotW = 800 - this.barPad.left - this.barPad.right;
-            const plotH = 180 - this.barPad.top - this.barPad.bottom;
+            const plotW = 560 - this.barPad.left - this.barPad.right;
+            const plotH = 220 - this.barPad.top - this.barPad.bottom;
             const baseY = this.barPad.top + plotH;
             const slotW = plotW / n;
             const groupW = Math.min(40, slotW * 0.8);
@@ -714,6 +866,18 @@ export default defineComponent({
             this.todayDateStr = getLocalTodayStr();
             this.fetchDaily();
             this.fetchDayCurve();
+            this.fetchMeterReadings();
+        },
+        fetchMeterReadings() {
+            fetch('/api/livedata/status', { headers: authHeader() })
+                .then((response) => handleResponse(response, this.$emitter, this.$router))
+                .then((data) => {
+                    this.meterImport = data?.power_meter?.Import ?? null;
+                    this.meterExport = data?.power_meter?.Export ?? null;
+                })
+                .catch(() => {
+                    // ignore non-critical live meter reading fetch error
+                });
         },
         fetchDaily() {
             this.dataLoading = true;
@@ -729,22 +893,44 @@ export default defineComponent({
                     this.dataLoading = false;
                 });
         },
-        fetchDayCurve() {
+        dayEpochBounds(): { startSec: number; endSec: number; maxEndSec: number } {
             const startMs = new Date(`${this.selectedDateStr}T00:00:00`).getTime();
             const endMs = new Date(`${this.selectedDateStr}T23:59:59`).getTime();
             if (Number.isNaN(startMs) || Number.isNaN(endMs)) {
-                this.dayCurve = { t: [], pv: [], grid: [], bat: [], load: [], soc: [] };
-                return;
+                return { startSec: 0, endSec: 0, maxEndSec: 0 };
             }
             const startSec = Math.floor(startMs / 1000);
             const endSec = Math.floor(endMs / 1000);
+            const nowSec = Math.floor(Date.now() / 1000);
+            const maxEndSec =
+                this.selectedDateStr === this.todayDateStr
+                    ? Math.min(endSec, Math.max(startSec + 60, this.curveNewestAvailable || nowSec))
+                    : endSec;
+            return { startSec, endSec, maxEndSec };
+        },
+        fetchDayCurve() {
+            const { startSec, endSec } = this.dayEpochBounds();
+            if (!startSec || !endSec) {
+                this.dayCurve = { t: [], pv: [], grid: [], bat: [], load: [], soc: [] };
+                return;
+            }
             const isToday = this.selectedDateStr === this.todayDateStr;
-            const endParam = isToday ? '' : `&end=${endSec}`;
+            const endParam =
+                this.curveViewEnd !== null
+                    ? `&end=${Math.round(this.curveViewEnd)}`
+                    : isToday
+                      ? ''
+                      : `&end=${endSec}`;
 
             this.dayCurveLoading = true;
-            fetch(`/api/history/status?range=86400&max_points=240${endParam}`, { headers: authHeader() })
+            fetch(`/api/history/status?range=${Math.round(this.curveRangeSec)}&max_points=240${endParam}`, {
+                headers: authHeader(),
+            })
                 .then((response) => handleResponse(response, this.$emitter, this.$router))
                 .then((data) => {
+                    if (typeof data?.newest === 'number' && data.newest > 0) {
+                        this.curveNewestAvailable = data.newest;
+                    }
                     const s = data?.series as CurveSeries | undefined;
                     if (!s || !Array.isArray(s.t)) {
                         this.dayCurve = { t: [], pv: [], grid: [], bat: [], load: [], soc: [] };
@@ -771,16 +957,34 @@ export default defineComponent({
                     this.dayCurveLoading = false;
                 });
         },
+        resetDayZoomState() {
+            this.curveRangeSec = 86400;
+            this.curveViewEnd = null;
+            this.hoverIdx = null;
+        },
+        selectDayZoom(sec: number) {
+            this.curveRangeSec = sec;
+            this.curveViewEnd = null;
+            this.hoverIdx = null;
+            this.fetchDayCurve();
+        },
+        resetDayCurveZoom() {
+            this.resetDayZoomState();
+            this.fetchDayCurve();
+        },
         onDateChange() {
+            this.resetDayZoomState();
             this.fetchDayCurve();
         },
         selectToday() {
             this.todayDateStr = getLocalTodayStr();
             this.selectedDateStr = this.todayDateStr;
+            this.resetDayZoomState();
             this.fetchDayCurve();
         },
         selectDateInt(dateInt: number) {
             this.selectedDateStr = dateIntToStr(dateInt);
+            this.resetDayZoomState();
             this.fetchDayCurve();
         },
         shiftDate(deltaDays: number) {
@@ -790,7 +994,16 @@ export default defineComponent({
             const mm = (d.getMonth() + 1).toString().padStart(2, '0');
             const dd = d.getDate().toString().padStart(2, '0');
             this.selectedDateStr = `${yyyy}-${mm}-${dd}`;
+            this.resetDayZoomState();
             this.fetchDayCurve();
+        },
+        formatKwh(kwh: number): string {
+            return (
+                this.$n(kwh, 'decimal', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                }) + ' kWh'
+            );
         },
         formatDateInt(num: number): string {
             return dateIntToStr(num);
@@ -899,13 +1112,179 @@ export default defineComponent({
             const rel = (svgX - this.pad.left) / this.plotW;
             this.hoverIdx = Math.round(Math.max(0, Math.min(1, rel)) * (n - 1));
         },
+        scheduleCurveThrottledFetch() {
+            const nowMs = Date.now();
+            const elapsed = nowMs - this.lastThrottleFetchMs;
+            if (elapsed >= 180) {
+                this.lastThrottleFetchMs = nowMs;
+                this.fetchDayCurve();
+                return;
+            }
+            clearTimeout(this.pendingFetchTimer);
+            this.pendingFetchTimer = window.setTimeout(() => {
+                this.lastThrottleFetchMs = Date.now();
+                this.fetchDayCurve();
+            }, 180 - elapsed);
+        },
+        clampCurveViewEnd(candidateEnd: number, rangeSec: number): number | null {
+            const { startSec, maxEndSec } = this.dayEpochBounds();
+            if (!startSec || !maxEndSec) return null;
+            const minEnd = Math.min(maxEndSec, startSec + Math.min(rangeSec, Math.max(0, maxEndSec - startSec)));
+            if (candidateEnd >= maxEndSec - 5) {
+                return null;
+            }
+            return Math.max(minEnd, Math.round(candidateEnd));
+        },
+        applyCurvePanDelta(dxPx: number, svgEl: SVGSVGElement | null) {
+            if (!svgEl) return;
+            const rect = svgEl.getBoundingClientRect();
+            const plotWidthPx = (this.plotW / this.curveW) * rect.width;
+            if (plotWidthPx <= 1) return;
+            const deltaSec = -(dxPx / plotWidthPx) * this.panStartRange;
+            this.curveViewEnd = this.clampCurveViewEnd(this.panStartViewEnd + deltaSec, this.curveRangeSec);
+            this.scheduleCurveThrottledFetch();
+        },
+        zoomCurveAtClientX(clientX: number, svgEl: SVGSVGElement | null, zoomFactor: number) {
+            if (!svgEl) return;
+            const { maxEndSec } = this.dayEpochBounds();
+            const rect = svgEl.getBoundingClientRect();
+            const svgX = ((clientX - rect.left) / rect.width) * this.curveW;
+            const rel = Math.max(0, Math.min(1, (svgX - this.pad.left) / this.plotW));
+
+            const curEnd = this.curveViewEnd ?? maxEndSec;
+            const curStart = curEnd - this.curveRangeSec;
+            const anchorTs = curStart + rel * this.curveRangeSec;
+
+            const newRange = Math.max(
+                MIN_DAY_RANGE_SEC,
+                Math.min(MAX_DAY_RANGE_SEC, Math.round(this.curveRangeSec * zoomFactor))
+            );
+            const newEnd = anchorTs + (1 - rel) * newRange;
+
+            this.curveRangeSec = newRange;
+            this.curveViewEnd = this.clampCurveViewEnd(newEnd, newRange);
+            this.hoverIdx = null;
+            this.fetchDayCurve();
+        },
+        onCurveMouseDown(e: MouseEvent) {
+            if (e.button !== 0) return;
+            const { maxEndSec } = this.dayEpochBounds();
+            this.mouseDragging = true;
+            this.mouseMoved = false;
+            this.panStartClientX = e.clientX;
+            this.panStartRange = this.curveRangeSec;
+            this.panStartViewEnd = this.curveViewEnd ?? maxEndSec;
+        },
         onCurveMouseMove(e: MouseEvent) {
-            this.updateCurveHover(e.clientX, e.currentTarget);
+            const svg = e.currentTarget as SVGSVGElement | null;
+            if (this.mouseDragging) {
+                const dx = e.clientX - this.panStartClientX;
+                if (Math.abs(dx) > 4) {
+                    this.mouseMoved = true;
+                    this.hoverIdx = null;
+                    this.applyCurvePanDelta(dx, svg);
+                    return;
+                }
+            }
+            this.updateCurveHover(e.clientX, svg);
+        },
+        onCurveMouseUp() {
+            if (this.mouseDragging && this.mouseMoved) {
+                this.fetchDayCurve();
+            }
+            this.mouseDragging = false;
+            this.mouseMoved = false;
+        },
+        onCurveMouseLeave() {
+            if (this.mouseDragging && this.mouseMoved) {
+                this.fetchDayCurve();
+            }
+            this.mouseDragging = false;
+            this.mouseMoved = false;
+            this.hoverIdx = null;
+        },
+        onCurveDoubleClick(e: MouseEvent) {
+            this.zoomCurveAtClientX(e.clientX, e.currentTarget as SVGSVGElement | null, 0.5);
+        },
+        onCurveWheel(e: WheelEvent) {
+            const factor = e.deltaY < 0 ? 0.65 : 1.5;
+            this.zoomCurveAtClientX(e.clientX, e.currentTarget as SVGSVGElement | null, factor);
+        },
+        onCurveTouchStart(e: TouchEvent) {
+            if (e.touches.length === 2) {
+                const t0 = e.touches[0];
+                const t1 = e.touches[1];
+                if (!t0 || !t1) return;
+                const { maxEndSec } = this.dayEpochBounds();
+                this.panActive = true;
+                this.hoverIdx = null;
+                this.panStartClientX = (t0.clientX + t1.clientX) / 2;
+                this.panStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                this.panStartRange = this.curveRangeSec;
+                this.panStartViewEnd = this.curveViewEnd ?? maxEndSec;
+                return;
+            }
+
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                if (!touch) return;
+                const nowMs = Date.now();
+                const dist = Math.hypot(touch.clientX - this.lastTapX, touch.clientY - this.lastTapY);
+                if (nowMs - this.lastTapTime <= 320 && dist < 28) {
+                    e.preventDefault();
+                    this.lastTapTime = 0;
+                    this.zoomCurveAtClientX(touch.clientX, e.currentTarget as SVGSVGElement | null, 0.5);
+                } else {
+                    this.lastTapTime = nowMs;
+                    this.lastTapX = touch.clientX;
+                    this.lastTapY = touch.clientY;
+                    this.updateCurveHover(touch.clientX, e.currentTarget as SVGSVGElement | null);
+                }
+            }
         },
         onCurveTouchMove(e: TouchEvent) {
-            const touch = e.touches[0];
-            if (touch) {
-                this.updateCurveHover(touch.clientX, e.currentTarget);
+            const svg = e.currentTarget as SVGSVGElement | null;
+            if (e.touches.length >= 2) {
+                e.preventDefault();
+                const t0 = e.touches[0];
+                const t1 = e.touches[1];
+                if (!t0 || !t1 || !svg) return;
+                const { maxEndSec } = this.dayEpochBounds();
+
+                if (!this.panActive) {
+                    this.panActive = true;
+                    this.panStartClientX = (t0.clientX + t1.clientX) / 2;
+                    this.panStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                    this.panStartRange = this.curveRangeSec;
+                    this.panStartViewEnd = this.curveViewEnd ?? maxEndSec;
+                }
+
+                const midX = (t0.clientX + t1.clientX) / 2;
+                const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+
+                if (this.panStartDist > 20 && Math.abs(dist / this.panStartDist - 1) > 0.12) {
+                    const scaled = Math.round(this.panStartRange * (this.panStartDist / Math.max(20, dist)));
+                    this.curveRangeSec = Math.max(MIN_DAY_RANGE_SEC, Math.min(MAX_DAY_RANGE_SEC, scaled));
+                }
+
+                this.applyCurvePanDelta(midX - this.panStartClientX, svg);
+                return;
+            }
+
+            if (e.touches.length === 1 && !this.panActive) {
+                const touch = e.touches[0];
+                if (touch) {
+                    this.updateCurveHover(touch.clientX, svg);
+                }
+            }
+        },
+        onCurveTouchEnd(e: TouchEvent) {
+            if (this.panActive && e.touches.length < 2) {
+                this.panActive = false;
+                this.fetchDayCurve();
+            }
+            if (e.touches.length === 0) {
+                this.hoverIdx = null;
             }
         },
     },
@@ -917,11 +1296,31 @@ export default defineComponent({
     max-height: 245px;
     user-select: none;
     touch-action: pan-y;
+    cursor: grab;
+}
+
+.curve-svg:active {
+    cursor: grabbing;
 }
 
 .bar-svg {
-    max-height: 200px;
+    max-height: 290px;
     user-select: none;
+}
+
+.bar-axis-label {
+    font-size: 12px;
+    fill: var(--bs-secondary-color);
+}
+
+.daily-table {
+    font-size: 0.78rem;
+}
+
+.daily-table th,
+.daily-table td {
+    padding: 0.28rem 0.4rem;
+    white-space: nowrap;
 }
 
 .bar-group {

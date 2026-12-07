@@ -189,6 +189,12 @@ void WebApiWsLiveClass::generateOnBatteryJsonResponse(JsonVariant& root, bool al
             if (pL2) { addTotalField(powerMeterObj, "PowerL2", *pL2, "W", 1); }
             auto pL3 = PowerMeter.getPowerL3();
             if (pL3) { addTotalField(powerMeterObj, "PowerL3", *pL3, "W", 1); }
+
+            auto oImport = PowerMeter.getImport();
+            if (oImport) { addTotalField(powerMeterObj, "Import", *oImport, "kWh", 2); }
+
+            auto oExport = PowerMeter.getExport();
+            if (oExport) { addTotalField(powerMeterObj, "Export", *oExport, "kWh", 2); }
             float consumption = PowerMeter.getPowerTotal() + Datastore.getTotalAcPowerEnabled()
                 + (Battery.supportsAcPowerControl() ? static_cast<float>(Battery.getAcPowerActual()) : 0.0f);
             addTotalField(powerMeterObj, "Consumption", consumption, "W", 1);

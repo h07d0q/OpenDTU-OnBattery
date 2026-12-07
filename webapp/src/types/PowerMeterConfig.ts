@@ -7,8 +7,16 @@ export interface PowerMeterMqttValue {
     sign_inverted: boolean;
 }
 
+export interface PowerMeterMqttEnergyValue {
+    topic: string;
+    json_path: string;
+    unit: number;
+}
+
 export interface PowerMeterMqttConfig {
     values: Array<PowerMeterMqttValue>;
+    import?: PowerMeterMqttEnergyValue;
+    export?: PowerMeterMqttEnergyValue;
 }
 
 export interface PowerMeterSerialSdmConfig {
@@ -24,10 +32,18 @@ export interface PowerMeterHttpJsonValue {
     sign_inverted: boolean;
 }
 
+export interface PowerMeterHttpJsonEnergyValue {
+    enabled: boolean;
+    json_path: string;
+    unit: number;
+}
+
 export interface PowerMeterHttpJsonConfig {
     polling_interval: number;
     individual_requests: boolean;
     values: Array<PowerMeterHttpJsonValue>;
+    import?: PowerMeterHttpJsonEnergyValue;
+    export?: PowerMeterHttpJsonEnergyValue;
 }
 
 export interface PowerMeterHttpSmlConfig {

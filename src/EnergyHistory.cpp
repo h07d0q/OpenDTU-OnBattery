@@ -27,7 +27,18 @@ constexpr uint16_t kSnapshotVersion = 1U;
 constexpr const char* kDailyFile = "/daily_energy.bin";
 constexpr const char* kDailyTmpFile = "/daily_energy.tmp";
 constexpr uint32_t kDailyMagic = 0x4F444159U; // "ODAY"
-constexpr uint16_t kDailyVersion = 1U;
+constexpr uint16_t kDailyVersion = 2U;
+
+struct DailyRecordV1 {
+    uint32_t date;
+    float pvWh;
+    float gridImportWh;
+    float gridExportWh;
+    float batChargeWh;
+    float batDischargeWh;
+    float loadWh;
+    uint32_t sampleSec;
+};
 
 struct SnapshotHeader {
     uint32_t magic;
@@ -71,6 +82,12 @@ void writeDailyToJson(JsonObject& obj, EnergyHistoryClass::DailyRecord const& re
     obj["batDischargeWh"] = std::lround(rec.batDischargeWh);
     obj["loadWh"] = std::lround(rec.loadWh);
     obj["sampleSec"] = rec.sampleSec;
+    if (rec.meterImportKwh >= 0.0f) {
+        obj["meterImportKwh"] = rec.meterImportKwh;
+    }
+    if (rec.meterExportKwh >= 0.0f) {
+        obj["meterExportKwh"] = rec.meterExportKwh;
+    }
     if (isToday) {
         obj["isToday"] = true;
     }
@@ -212,14 +229,41 @@ void EnergyHistoryClass::loadDailySnapshot()
         return;
     }
 
-    if (hdr.magic != kDailyMagic || hdr.version != kDailyVersion || hdr.count == 0 || hdr.count > kMaxDailyDays) {
+    if (hdr.magic != kDailyMagic || hdr.count == 0 || hdr.count > kMaxDailyDays) {
         f.close();
         return;
     }
 
-    std::vector<DailyRecord> loaded(hdr.count);
-    size_t expectedBytes = static_cast<size_t>(hdr.count) * sizeof(DailyRecord);
-    if (f.read(reinterpret_cast<uint8_t*>(loaded.data()), expectedBytes) != expectedBytes) {
+    std::vector<DailyRecord> loaded;
+    loaded.reserve(hdr.count);
+
+    if (hdr.version == 1U) {
+        std::vector<DailyRecordV1> legacy(hdr.count);
+        size_t expectedBytes = static_cast<size_t>(hdr.count) * sizeof(DailyRecordV1);
+        if (f.read(reinterpret_cast<uint8_t*>(legacy.data()), expectedBytes) != expectedBytes) {
+            f.close();
+            return;
+        }
+        for (auto const& r1 : legacy) {
+            DailyRecord r2 {};
+            r2.date = r1.date;
+            r2.pvWh = r1.pvWh;
+            r2.gridImportWh = r1.gridImportWh;
+            r2.gridExportWh = r1.gridExportWh;
+            r2.batChargeWh = r1.batChargeWh;
+            r2.batDischargeWh = r1.batDischargeWh;
+            r2.loadWh = r1.loadWh;
+            r2.sampleSec = r1.sampleSec;
+            loaded.push_back(r2);
+        }
+    } else if (hdr.version == kDailyVersion) {
+        loaded.resize(hdr.count);
+        size_t expectedBytes = static_cast<size_t>(hdr.count) * sizeof(DailyRecord);
+        if (f.read(reinterpret_cast<uint8_t*>(loaded.data()), expectedBytes) != expectedBytes) {
+            f.close();
+            return;
+        }
+    } else {
         f.close();
         return;
     }
@@ -509,7 +553,8 @@ bool EnergyHistoryClass::deleteDailyDate(uint32_t date)
     {
         std::lock_guard<std::mutex> lock(_mutex);
         if (_today.date == date) {
-            _today = DailyRecord { date, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0U };
+            _today = DailyRecord {};
+            _today.date = date;
             changed = true;
         }
         auto it = std::remove_if(_dailyRecords.begin(), _dailyRecords.end(), [date](DailyRecord const& r) {
@@ -627,10 +672,12 @@ void EnergyHistoryClass::sampleTask()
                     _dailyRecords.erase(_dailyRecords.begin(), _dailyRecords.end() - kMaxDailyDays);
                 }
                 rolloverSave = true;
-                _today = DailyRecord { todayDate, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0U };
+                _today = DailyRecord {};
+                _today.date = todayDate;
             } else {
                 // First valid sample after boot: restore today's entry from LittleFS if present
-                _today = DailyRecord { todayDate, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0U };
+                _today = DailyRecord {};
+                _today.date = todayDate;
                 for (auto it = _dailyRecords.begin(); it != _dailyRecords.end(); ++it) {
                     if (it->date == todayDate) {
                         _today = *it;
@@ -655,6 +702,15 @@ void EnergyHistoryClass::sampleTask()
         }
         _today.loadWh += std::max(0.0f, loadW) * dtHours;
         _today.sampleSec += dtSec;
+
+        if (meterValid) {
+            if (auto oImp = PowerMeter.getImport()) {
+                _today.meterImportKwh = *oImp;
+            }
+            if (auto oExp = PowerMeter.getExport()) {
+                _today.meterExportKwh = *oExp;
+            }
+        }
     }
 
     if (rolloverSave) {

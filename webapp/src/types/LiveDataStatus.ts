@@ -103,6 +103,8 @@ export interface PowerMeter {
     PowerL1?: ValueObject;
     PowerL2?: ValueObject;
     PowerL3?: ValueObject;
+    Import?: ValueObject;
+    Export?: ValueObject;
     Consumption?: ValueObject;
     isDataValid?: boolean;
 }

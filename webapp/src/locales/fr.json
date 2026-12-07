@@ -115,7 +115,13 @@
         "ConfirmClearCurve": "Vider l'historique des courbes 5 s ?",
         "ConfirmClearDaily": "Supprimer tous les totaux journaliers enregistrés ?",
         "ConfirmClearAll": "Supprimer définitivement toutes les données historiques ?",
-        "DeleteSuccess": "Données historiques supprimées."
+        "DeleteSuccess": "Données historiques supprimées.",
+        "MeterImport": "Index compteur soutirage (1.8.0)",
+        "MeterExport": "Index compteur injection (2.8.0)",
+        "MeterImportShort": "Index soutirage",
+        "MeterExportShort": "Index injection",
+        "EndOfDay": "fin du {date}",
+        "ResetZoom": "Réinitialiser le zoom"
     },
     "apiresponse": {
         "1001": "Paramètres enregistrés !",
@@ -511,7 +517,9 @@
         "BatteryChargeToday": "Chargé aujourd'hui",
         "BatteryDischargeToday": "Déchargé aujourd'hui",
         "HomePower": "Grid Power",
-        "Consumption": "Consommation totale"
+        "Consumption": "Consommation totale",
+        "MeterImport": "Index soutirage (1.8.0)",
+        "MeterExport": "Index injection (2.8.0)"
     },
     "inverterchannelproperty": {
         "Power": "Puissance",

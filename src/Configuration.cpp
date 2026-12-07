@@ -92,6 +92,14 @@ void ConfigurationClass::serializePowerMeterMqttConfig(PowerMeterMqttConfig cons
         t["unit"] = s.PowerUnit;
         t["sign_inverted"] = s.SignInverted;
     }
+
+    auto serializeEnergy = [](PowerMeterMqttEnergyValue const& s, JsonObject t) {
+        t["topic"] = s.Topic;
+        t["json_path"] = s.JsonPath;
+        t["unit"] = s.EnergyUnit;
+    };
+    serializeEnergy(source.Import, target["import"].to<JsonObject>());
+    serializeEnergy(source.Export, target["export"].to<JsonObject>());
 }
 
 void ConfigurationClass::serializePowerMeterSerialSdmConfig(PowerMeterSerialSdmConfig const& source, JsonObject& target)
@@ -117,6 +125,14 @@ void ConfigurationClass::serializePowerMeterHttpJsonConfig(PowerMeterHttpJsonCon
         t["unit"] = s.PowerUnit;
         t["sign_inverted"] = s.SignInverted;
     }
+
+    auto serializeEnergy = [](PowerMeterHttpJsonEnergyValue const& s, JsonObject t) {
+        t["enabled"] = s.Enabled;
+        t["json_path"] = s.JsonPath;
+        t["unit"] = s.EnergyUnit;
+    };
+    serializeEnergy(source.Import, target["import"].to<JsonObject>());
+    serializeEnergy(source.Export, target["export"].to<JsonObject>());
 }
 
 void ConfigurationClass::serializePowerMeterHttpSmlConfig(PowerMeterHttpSmlConfig const& source, JsonObject& target, bool includeCredentials)
@@ -570,6 +586,14 @@ void ConfigurationClass::deserializePowerMeterMqttConfig(JsonObject const& sourc
         t.PowerUnit = s["unit"] | PowerMeterMqttValue::Unit::Watts;
         t.SignInverted = s["sign_inverted"] | false;
     }
+
+    auto deserializeEnergy = [](JsonObject s, PowerMeterMqttEnergyValue& t) {
+        strlcpy(t.Topic, s["topic"] | "", sizeof(t.Topic));
+        strlcpy(t.JsonPath, s["json_path"] | "", sizeof(t.JsonPath));
+        t.EnergyUnit = s["unit"] | PowerMeterMqttEnergyValue::Unit::KiloWattHours;
+    };
+    deserializeEnergy(source["import"], target.Import);
+    deserializeEnergy(source["export"], target.Export);
 }
 
 void ConfigurationClass::deserializePowerMeterSerialSdmConfig(JsonObject const& source, PowerMeterSerialSdmConfig& target)
@@ -597,6 +621,14 @@ void ConfigurationClass::deserializePowerMeterHttpJsonConfig(JsonObject const& s
     }
 
     target.Values[0].Enabled = true;
+
+    auto deserializeEnergy = [](JsonObject s, PowerMeterHttpJsonEnergyValue& t) {
+        t.Enabled = s["enabled"] | false;
+        strlcpy(t.JsonPath, s["json_path"] | "", sizeof(t.JsonPath));
+        t.EnergyUnit = s["unit"] | PowerMeterHttpJsonEnergyValue::Unit::KiloWattHours;
+    };
+    deserializeEnergy(source["import"], target.Import);
+    deserializeEnergy(source["export"], target.Export);
 }
 
 void ConfigurationClass::deserializePowerMeterHttpSmlConfig(JsonObject const& source, PowerMeterHttpSmlConfig& target)

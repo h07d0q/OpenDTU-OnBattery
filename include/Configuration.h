@@ -118,8 +118,19 @@ struct POWERMETER_MQTT_VALUE_T {
 };
 using PowerMeterMqttValue = struct POWERMETER_MQTT_VALUE_T;
 
+struct POWERMETER_MQTT_ENERGY_VALUE_T {
+    char Topic[MQTT_MAX_TOPIC_STRLEN + 1];
+    char JsonPath[MQTT_MAX_JSON_PATH_STRLEN + 1];
+
+    enum Unit { KiloWattHours = 0, WattHours = 1 };
+    Unit EnergyUnit;
+};
+using PowerMeterMqttEnergyValue = struct POWERMETER_MQTT_ENERGY_VALUE_T;
+
 struct POWERMETER_MQTT_CONFIG_T {
     PowerMeterMqttValue Values[POWERMETER_MQTT_MAX_VALUES];
+    PowerMeterMqttEnergyValue Import;
+    PowerMeterMqttEnergyValue Export;
 };
 using PowerMeterMqttConfig = struct POWERMETER_MQTT_CONFIG_T;
 
@@ -141,10 +152,21 @@ struct POWERMETER_HTTP_JSON_VALUE_T {
 };
 using PowerMeterHttpJsonValue = struct POWERMETER_HTTP_JSON_VALUE_T;
 
+struct POWERMETER_HTTP_JSON_ENERGY_VALUE_T {
+    bool Enabled;
+    char JsonPath[MQTT_MAX_JSON_PATH_STRLEN + 1];
+
+    enum Unit { KiloWattHours = 0, WattHours = 1 };
+    Unit EnergyUnit;
+};
+using PowerMeterHttpJsonEnergyValue = struct POWERMETER_HTTP_JSON_ENERGY_VALUE_T;
+
 struct POWERMETER_HTTP_JSON_CONFIG_T {
     uint32_t PollingInterval;
     bool IndividualRequests;
     PowerMeterHttpJsonValue Values[POWERMETER_HTTP_JSON_MAX_VALUES];
+    PowerMeterHttpJsonEnergyValue Import;
+    PowerMeterHttpJsonEnergyValue Export;
 };
 using PowerMeterHttpJsonConfig = struct POWERMETER_HTTP_JSON_CONFIG_T;
 

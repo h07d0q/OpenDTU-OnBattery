@@ -19,6 +19,8 @@ public:
     std::optional<float> getPowerL1() const;
     std::optional<float> getPowerL2() const;
     std::optional<float> getPowerL3() const;
+    std::optional<float> getImport() const;
+    std::optional<float> getExport() const;
     uint32_t getLastUpdate() const;
     bool isDataValid() const;
 

@@ -70,11 +70,12 @@ sml_states_t Provider::processSmlByte(uint8_t byte)
                     break;
 
                 case DataPointLabel::Import:
-                    _dataInFlight.add<DataPointLabel::Import>(helper);
+                    // smlOBISWh decodes SML_WATT_HOUR (Wh); DataPoints & HA expect kWh
+                    _dataInFlight.add<DataPointLabel::Import>(helper / 1000.0f);
                     break;
 
                 case DataPointLabel::Export:
-                    _dataInFlight.add<DataPointLabel::Export>(helper);
+                    _dataInFlight.add<DataPointLabel::Export>(helper / 1000.0f);
                     break;
 
                 default:

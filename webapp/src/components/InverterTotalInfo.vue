@@ -209,6 +209,18 @@
                 <div v-if="powerMeterData.Consumption" class="small mt-1 text-white-75">
                     {{ $t('invertertotalinfo.Consumption') }}: {{ $n(powerMeterData.Consumption.v, 'decimal', { minimumFractionDigits: powerMeterData.Consumption.d, maximumFractionDigits: powerMeterData.Consumption.d }) }} {{ powerMeterData.Consumption.u }}
                 </div>
+                <div v-if="powerMeterData.Import || powerMeterData.Export" class="small mt-1 text-white-75">
+                    <div v-if="powerMeterData.Import">
+                        {{ $t('invertertotalinfo.MeterImport') }}:
+                        {{ $n(powerMeterData.Import.v, 'decimal', { minimumFractionDigits: powerMeterData.Import.d, maximumFractionDigits: powerMeterData.Import.d }) }}
+                        {{ powerMeterData.Import.u }}
+                    </div>
+                    <div v-if="powerMeterData.Export">
+                        {{ $t('invertertotalinfo.MeterExport') }}:
+                        {{ $n(powerMeterData.Export.v, 'decimal', { minimumFractionDigits: powerMeterData.Export.d, maximumFractionDigits: powerMeterData.Export.d }) }}
+                        {{ powerMeterData.Export.u }}
+                    </div>
+                </div>
             </CardElement>
         </div>
         <div class="col" v-if="gridChargerData.enabled">

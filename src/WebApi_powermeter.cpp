@@ -148,6 +148,19 @@ void WebApiPowerMeterClass::onAdminPost(AsyncWebServerRequest* request)
                 return;
             }
         }
+
+        for (char const* key : {"import", "export"}) {
+            JsonObject energyCfg = httpJson[key];
+            if (!energyCfg.isNull() && energyCfg["enabled"].as<bool>()) {
+                if (!energyCfg["json_path"].is<String>()
+                        || energyCfg["json_path"].as<String>().length() == 0) {
+                    retMsg["message"] = "Json path must not be empty!";
+                    response->setLength();
+                    request->send(response);
+                    return;
+                }
+            }
+        }
     }
 
     if (static_cast<::PowerMeters::Provider::Type>(root["source"].as<uint8_t>()) == ::PowerMeters::Provider::Type::HTTP_SML) {
@@ -230,15 +243,23 @@ void WebApiPowerMeterClass::onTestHttpJsonRequest(AsyncWebServerRequest* request
     using values_t = ::PowerMeters::DataPointContainer;
     if (std::holds_alternative<values_t>(res)) {
         retMsg["type"] = "success";
-        auto const& vals = std::get<values_t>(res);
-        auto iter = vals.cbegin();
-        auto pos = snprintf(response, sizeof(response), "Result: %sW", iter->second.getValueText().c_str());
-        ++iter;
-        while (iter != vals.cend()) {
-            pos += snprintf(response + pos, sizeof(response) - pos, ", %sW", iter->second.getValueText().c_str());
-            ++iter;
+        auto pos = snprintf(response, sizeof(response), "Result:");
+        bool first = true;
+        auto appendPower = [&](std::optional<float> val) {
+            if (!val) { return; }
+            pos += snprintf(response + pos, sizeof(response) - pos, "%s %.2fW", first ? "" : ",", *val);
+            first = false;
+        };
+        appendPower(upMeter->getPowerL1());
+        appendPower(upMeter->getPowerL2());
+        appendPower(upMeter->getPowerL3());
+        pos += snprintf(response + pos, sizeof(response) - pos, ", Total: %.2fW", upMeter->getPowerTotal());
+        if (auto oImport = upMeter->getImport()) {
+            pos += snprintf(response + pos, sizeof(response) - pos, ", Import: %.2fkWh", *oImport);
         }
-        snprintf(response + pos, sizeof(response) - pos, ", Total: %5.2f", upMeter->getPowerTotal());
+        if (auto oExport = upMeter->getExport()) {
+            snprintf(response + pos, sizeof(response) - pos, ", Export: %.2fkWh", *oExport);
+        }
     } else {
         snprintf(response, sizeof(response), "%s", std::get<String>(res).c_str());
     }

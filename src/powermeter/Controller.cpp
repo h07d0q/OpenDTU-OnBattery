@@ -95,6 +95,20 @@ std::optional<float> Controller::getPowerL3() const
     return _upProvider->getPowerL3();
 }
 
+std::optional<float> Controller::getImport() const
+{
+    std::lock_guard<std::mutex> l(_mutex);
+    if (!_upProvider) { return std::nullopt; }
+    return _upProvider->getImport();
+}
+
+std::optional<float> Controller::getExport() const
+{
+    std::lock_guard<std::mutex> l(_mutex);
+    if (!_upProvider) { return std::nullopt; }
+    return _upProvider->getExport();
+}
+
 uint32_t Controller::getLastUpdate() const
 {
     std::lock_guard<std::mutex> l(_mutex);
